@@ -619,3 +619,11 @@ qu'au jeton suivant).
   « Avent » dans `header-component.js` (versions bumpées : header 3.3.0,
   components.js 4.3.0 dans toutes les pages — Cloudflare).
 - L'événement présenté : `LOYALTY_ADVENT_EVENT` (défaut `avent-2026`).
+- **Invitation par-dessus le site** (`styles/advent-prompt.js` + `.css`, chargé
+  par `components.js` sur chaque page) : un joueur connecté avec une case
+  `open`/`catch_up` voit une fenêtre qui la réclame **sur place**, affiche la
+  transmission, puis propose « Voir le calendrier de l'Avent complet ».
+  Source : `GET /api/loyalty/prompt` (liste vide pour un anonyme ou une panne).
+  « Plus tard » est retenu dans `localStorage['pr-advent-prompt-seen']` jusqu'à
+  la prochaine case. Lots et médias rendus par `styles/advent-common.js`, le
+  même module que la page `/avent` — jamais deux copies.
