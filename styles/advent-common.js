@@ -25,15 +25,23 @@ export function describeRewards(rewards, granted, currency = 'Éclats') {
       ...(granted.items || []).map((i) => ({ kind: 'item', name: i.name, serial: i.serial_no, limit: i.edition_limit })),
       ...(granted.converted || []).map((i) => ({ kind: 'converted', name: i.name, points: i.points })),
       ...((granted.completion && granted.completion.items) || []).map((i) => ({ kind: 'item', name: `Complet ! ${i.name}`, rarity: 'legendaire' })),
+      ...(granted.giveaways || []).map((g) => ({ kind: 'giveaway', name: g.title, entered: g.entered })),
     ]
-    : (rewards || []).map((r) => (r.kind === 'points'
-      ? { kind: 'points', points: r.points }
-      : { kind: 'item', name: r.collectible.name, rarity: r.collectible.rarity, type: r.collectible.type_label }));
+    : (rewards || []).map((r) => {
+      if (r.kind === 'points') return { kind: 'points', points: r.points };
+      if (r.kind === 'giveaway_entry') return { kind: 'giveaway', name: r.giveaway.title, entered: true };
+      return { kind: 'item', name: r.collectible.name, rarity: r.collectible.rarity, type: r.collectible.type_label };
+    });
   for (const r of items) {
     if (r.kind === 'points') box.append(el('span', 'sig-reward is-points', `+${fmtNum.format(r.points)} ${currency}`));
     else if (r.kind === 'item') {
       const label = r.serial ? `${r.name} · n°${r.serial}/${r.limit}` : r.name;
       box.append(el('span', `sig-reward is-item${r.rarity ? ` rarity-${r.rarity}` : ''}`, label));
+    } else if (r.kind === 'giveaway') {
+      // Une participation au tirage — gratuite, une par compte. Hors période,
+      // la case s'ouvre quand même : on dit pourquoi il n'y a pas de participation.
+      box.append(el('span', `sig-reward is-giveaway${r.entered ? '' : ' is-converted'}`,
+        r.entered ? `Participation au tirage : ${r.name}` : `${r.name} : tirage clos, pas de participation`));
     } else if (r.kind === 'converted') {
       box.append(el('span', 'sig-reward is-converted', `${r.name} déjà possédé : +${r.points} ${currency}`));
     }

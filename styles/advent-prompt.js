@@ -4,7 +4,7 @@
 // relais, sa feuille de style, et que la page /avent fait déjà tout.
 import { ready, getUser, apiFetch } from '../components/auth.js?v=1.0.0';
 import { loadEngagement } from '../components/engagement.js';
-import { startAdventPrompt } from './advent-prompt-core.js?v=1.0.0';
+import { startAdventPrompt } from './advent-prompt-core.js?v=1.1.0';
 
 startAdventPrompt({
   ready: async () => {
@@ -24,7 +24,7 @@ startAdventPrompt({
   },
   getUser,
   apiFetch,
-  styleHref: '/styles/advent-prompt.css?v=1.0.1',
+  styleHref: '/styles/advent-prompt.css?v=1.0.2',
   calendarUrl: '/avent',
   skip: () => /^\/avent(\/|$)/.test(window.location.pathname),
 }).catch(() => { /* une invitation ratée ne doit jamais casser la page */ });
