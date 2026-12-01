@@ -5,6 +5,7 @@
 import { ready, getUser, apiFetch } from '../components/auth.js?v=1.0.0';
 import { loadEngagement } from '../components/engagement.js';
 import { startAdventPrompt } from './advent-prompt-core.js?v=1.1.0';
+import { startGiveawayNotice } from './giveaway-notice.js?v=1.0.0';
 
 startAdventPrompt({
   ready: async () => {
@@ -27,4 +28,14 @@ startAdventPrompt({
   styleHref: '/styles/advent-prompt.css?v=1.0.2',
   calendarUrl: '/avent',
   skip: () => /^\/avent(\/|$)/.test(window.location.pathname),
-}).catch(() => { /* une invitation ratée ne doit jamais casser la page */ });
+}).catch(() => { /* une invitation ratée ne doit jamais casser la page */ })
+  // Puis, s'il y a lieu : « vous avez gagné » (jamais par-dessus l'invitation).
+  .then(() => startGiveawayNotice({
+    ready,
+    getUser,
+    apiFetch,
+    mineUrl: '/api/loyalty/giveaways/mine',
+    styleHref: '/styles/advent-prompt.css?v=1.0.2',
+    giveawayUrl: (key) => `/giveaways/${encodeURIComponent(key)}`,
+  }))
+  .catch(() => {});
