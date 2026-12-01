@@ -165,6 +165,7 @@
 .sig-rewards { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 1rem; }
 .sig-reward { padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; border: 1px solid var(--v-line-strong); }
 .sig-reward.is-points { border-color: var(--sig-amber); color: var(--sig-amber); }
+.sig-reward.is-giveaway { border-color: var(--sig-amber); background: var(--v-gold-veil, rgba(213, 182, 84, 0.12)); }
 .sig-reward.is-item { border-color: var(--v-gold-line); background: var(--v-gold-wash); }
 .sig-reward.is-converted { color: var(--v-ink-muted); }
 .sig-dialog-msg { min-height: 1.4em; color: var(--v-ink-soft); }
@@ -221,3 +222,26 @@
   .col-ledger-row { grid-template-columns: 1fr auto; }
   .col-ledger-date { grid-column: 1 / -1; }
 }
+
+/* ── Giveaways (templates/giveaways.html, giveaway.html) ───────────────────── */
+.gw-section { margin: 2rem auto; }
+.gw-h2 { font: 800 1.25rem/1.2 "Archivo", system-ui, sans-serif; margin: 0 0 1rem; }
+.gw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.gw-card { padding: 1.2rem 1.3rem; border: 1px solid var(--v-line-strong); border-radius: 14px; background: var(--v-bg-raised, transparent); }
+.gw-card.is-open { border-color: var(--sig-amber); box-shadow: 0 0 0 1px var(--sig-amber) inset; }
+.gw-card-img, .gw-hero-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 0.8rem; }
+.gw-hero-img { max-width: 560px; }
+.gw-phase { margin: 0 0 0.3rem; font: 600 0.75rem "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sig-amber); }
+.gw-card-title { margin: 0 0 0.4rem; font: 800 1.15rem/1.25 "Archivo", system-ui, sans-serif; }
+.gw-card-title a { color: inherit; text-decoration: none; }
+.gw-card-title a:hover { text-decoration: underline; }
+.gw-card-summary, .gw-meta { color: var(--v-ink-soft); margin: 0 0 0.6rem; }
+.gw-prizes { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0.6rem 0; }
+.gw-mine { margin: 0.6rem 0 0; font-weight: 600; }
+.gw-mine.is-winner { color: var(--sig-amber); }
+.gw-empty { color: var(--v-ink-muted); }
+.gw-history { padding-left: 1.2rem; color: var(--v-ink-soft); }
+.gw-hash { font-size: 0.78rem; opacity: 0.7; margin-left: 0.4rem; }
+.gw-rules { margin-top: 1.5rem; border: 1px solid var(--v-line-strong); border-radius: 12px; padding: 0.8rem 1rem; }
+.gw-rules summary { cursor: pointer; font-weight: 700; }
+.gw-back { margin-top: 1.5rem; }

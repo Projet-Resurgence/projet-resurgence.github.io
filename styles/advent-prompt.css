@@ -75,6 +75,7 @@
 .adv-pop .sig-reward.is-points { border-color: var(--adv-amber); color: var(--adv-amber); }
 .adv-pop .sig-reward.is-item { background: var(--v-gold-wash, rgba(213, 182, 84, 0.06)); }
 .adv-pop .sig-reward.is-converted { color: var(--v-ink-muted, rgba(240, 240, 240, 0.62)); }
+.adv-pop .sig-reward.is-giveaway { border-color: var(--adv-amber); background: var(--v-gold-veil, rgba(213, 182, 84, 0.12)); }
 .adv-pop .rarity-rare { --rarity: #6fa8dc; }
 .adv-pop .rarity-epique { --rarity: #b48ee0; }
 .adv-pop .rarity-legendaire { --rarity: #e0a84f; }

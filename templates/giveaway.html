@@ -1,0 +1,62 @@
+{% extends "_vitrine_base.html" %}
+
+{% block head_extra %}
+ <link rel="stylesheet" href="/styles/loyalty.css?v=1.2.0">
+{% endblock %}
+
+{% block content %}
+<div class="sig-page gw-page">
+{% if not giveaway %}
+ <header class="sig-hero v-shell">
+  <p class="sig-kicker">Giveaways</p>
+  <h1 class="sig-title">Fréquence introuvable</h1>
+  <p class="sig-lede">Ce tirage n'existe pas, ou pas encore. <a href="/giveaways">Voir les giveaways</a></p>
+ </header>
+{% else %}
+ {% set g = giveaway %}
+ {% set phase_label = {"upcoming": "Bientôt", "open": "Participations ouvertes", "closed": "Participations closes — tirage à venir", "drawn": "Tirage effectué", "cancelled": "Annulé"} %}
+ <header class="sig-hero v-shell" data-giveaway="{{ g.key }}">
+  <p class="sig-kicker">Giveaway · {{ phase_label.get(g.phase, g.phase) }}</p>
+  <h1 class="sig-title">{{ g.title }}</h1>
+  {% if g.summary %}<p class="sig-lede">{{ g.summary }}</p>{% endif %}
+  {% if g.media_key %}<img class="gw-hero-img" src="/api/loyalty/media/{{ g.media_key }}" alt="">{% endif %}
+  <ul class="gw-prizes">{% for p in g.prizes %}<li class="sig-reward is-giveaway">{{ p.label }}</li>{% endfor %}</ul>
+  <p class="gw-meta">
+   {{ g.winners_count }} gagnant{{ "s" if g.winners_count > 1 }} ·
+   {{ g.participants }} participation{{ "s" if g.participants != 1 }} ·
+   participations jusqu'au <time datetime="{{ g.closes_at }}" data-local>{{ g.closes_at }}</time>
+   {% if g.draw_at %}· tirage le <time datetime="{{ g.draw_at }}" data-local>{{ g.draw_at }}</time>{% endif %}
+  </p>
+  <p class="gw-mine" data-mine hidden></p>
+ </header>
+
+ <section class="v-shell gw-section">
+  {% if g.description_html %}<div class="pr-content gw-body">{{ g.description_html | safe }}</div>{% endif %}
+  {% if g.winners %}
+  <h2 class="gw-h2">Gagnants</h2>
+  <ul class="gw-winners">{% for w in g.winners %}<li>{{ w }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if g.history %}
+  <h2 class="gw-h2">Tirages</h2>
+  <ol class="gw-history">
+   {% for d in g.history %}
+   <li>
+    <time datetime="{{ d.drawn_at }}" data-local>{{ d.drawn_at }}</time> —
+    {% if d.kind == "initial" %}tirage parmi {{ d.eligible_count }} participation{{ "s" if d.eligible_count != 1 }}{% else %}{{ d.reason_public }}{% endif %}
+    <code class="gw-hash" title="Empreinte de la liste des participants éligibles, figée au tirage">{{ d.eligible_sha256[:16] }}</code>
+   </li>
+   {% endfor %}
+  </ol>
+  {% endif %}
+  {% if g.rules_html %}
+  <details class="gw-rules" open>
+   <summary>Règlement</summary>
+   <div class="pr-content">{{ g.rules_html | safe }}</div>
+  </details>
+  {% endif %}
+  <p class="gw-back"><a href="/giveaways">← Tous les giveaways</a></p>
+ </section>
+{% endif %}
+</div>
+<script type="module" src="/styles/giveaways.js?v=1.0.0"></script>
+{% endblock %}
