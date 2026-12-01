@@ -10,7 +10,7 @@
 // CE FICHIER EST COPIÉ OCTET POUR OCTET dans Game-Dashboard/static/js/advent/
 // (tests/regression/test_advent_prompt_is_shared.py). Ce qui diffère d'un site
 // à l'autre arrive par `startGiveawayNotice(options)`.
-import { el } from './advent-common.js?v=1.1.0';
+import { el } from './advent-common.js?v=1.2.0';
 
 const SEEN_KEY = 'pr-giveaway-notice-seen';
 const fmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });

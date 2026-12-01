@@ -16,7 +16,7 @@
 // (tests/regression/test_advent_prompt_is_shared.py). Tout ce qui diffère d'un
 // site à l'autre — session, appel d'API, adresse du calendrier, page à éviter —
 // arrive par `startAdventPrompt(options)`, jamais par une modification ici.
-import { el, describeRewards, mediaNodes } from './advent-common.js?v=1.1.0';
+import { el, describeRewards, mediaNodes } from './advent-common.js?v=1.2.0';
 
 const SEEN_KEY = 'pr-advent-prompt-seen';
 

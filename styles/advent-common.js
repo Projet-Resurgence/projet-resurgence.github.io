@@ -25,7 +25,7 @@ export function describeRewards(rewards, granted, currency = 'Éclats') {
       ...(granted.items || []).map((i) => ({ kind: 'item', name: i.name, serial: i.serial_no, limit: i.edition_limit })),
       ...(granted.converted || []).map((i) => ({ kind: 'converted', name: i.name, points: i.points })),
       ...((granted.completion && granted.completion.items) || []).map((i) => ({ kind: 'item', name: `Complet ! ${i.name}`, rarity: 'legendaire' })),
-      ...(granted.giveaways || []).map((g) => ({ kind: 'giveaway', name: g.title, entered: g.entered })),
+      ...(granted.giveaways || []).map((g) => ({ kind: 'giveaway', name: g.title, entered: g.entered, reason: g.reason })),
     ]
     : (rewards || []).map((r) => {
       if (r.kind === 'points') return { kind: 'points', points: r.points };
@@ -41,7 +41,8 @@ export function describeRewards(rewards, granted, currency = 'Éclats') {
       // Une participation au tirage — gratuite, une par compte. Hors période,
       // la case s'ouvre quand même : on dit pourquoi il n'y a pas de participation.
       box.append(el('span', `sig-reward is-giveaway${r.entered ? '' : ' is-converted'}`,
-        r.entered ? `Participation au tirage : ${r.name}` : `${r.name} : tirage clos, pas de participation`));
+        r.entered ? `Participation au tirage : ${r.name}`
+          : `${r.name} : ${{ organizer: 'vous organisez ce tirage', discord_required: 'liez votre Discord pour participer' }[r.reason] || 'tirage clos'}, pas de participation`));
     } else if (r.kind === 'converted') {
       box.append(el('span', 'sig-reward is-converted', `${r.name} déjà possédé : +${r.points} ${currency}`));
     }
