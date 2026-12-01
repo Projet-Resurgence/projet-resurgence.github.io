@@ -778,7 +778,7 @@ def cache_headers(response):
         # validated. These are the only things under /api/ that are static
         # assets, and re-fetching them on every hover would be silly.
         response.headers["Cache-Control"] = "public, max-age=21600"
-    elif path.startswith("/api/") or path == "/callback":
+    elif path.startswith("/api/") or path in {"/callback", "/env.js"}:
         response.headers["Cache-Control"] = "no-store"
     elif last_segment.rsplit(".", 1)[-1] in (
         "js", "css", "png", "jpg", "jpeg", "gif", "ico", "svg",
