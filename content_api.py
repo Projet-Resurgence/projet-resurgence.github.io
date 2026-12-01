@@ -145,6 +145,40 @@ def preview():
     return jsonify({"success": True, "html": render_markdown(data.get("body") or "")})
 
 
+# ── Rendu pour un autre service ─────────────────────────────────────────────
+
+#: Posés par la passerelle nginx sur toute requête relayée (`proxy_params.conf`),
+#: jamais par un service qui appelle `http://resurgence-web:80` (règle 1).
+GATEWAY_HEADERS = ("X-Real-IP", "X-Forwarded-For")
+RENDER_MAX_TEXTS = 50
+RENDER_MAX_CHARS = 100_000
+
+
+@content_bp.route("/internal/render-markdown", methods=["POST"])
+def internal_render():
+    """Le moteur du site, prêté à un autre service du réseau interne.
+
+    Le tableau de bord ouvre une case du calendrier de l'Avent sur place : son
+    corps est du markdown, et `content_markdown.py` en est le SEUL rendu
+    (règle 6b). Plutôt qu'une seconde implémentation qui dériverait, le
+    dashboard envoie ici les textes que PR_API vient de lui remettre.
+
+    Aucune identité, aucune donnée : on rend ce qu'on reçoit, échappé d'abord.
+    Depuis Internet, la route n'existe pas (404) — la passerelle pose toujours
+    ses en-têtes, un appel de service ne les porte jamais.
+    """
+    if any(name in request.headers for name in GATEWAY_HEADERS):
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    texts = data.get("texts")
+    if (not isinstance(texts, list) or len(texts) > RENDER_MAX_TEXTS
+            or not all(isinstance(t, str) and len(t) <= RENDER_MAX_CHARS for t in texts)):
+        return jsonify({"success": False, "error": "texts: liste de chaînes attendue"}), 400
+    response = jsonify({"success": True, "html": [render_markdown(t) for t in texts]})
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 # ── Category writes ─────────────────────────────────────────────────────────
 
 
