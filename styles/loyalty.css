@@ -245,3 +245,5 @@
 .gw-rules { margin-top: 1.5rem; border: 1px solid var(--v-line-strong); border-radius: 12px; padding: 0.8rem 1rem; }
 .gw-rules summary { cursor: pointer; font-weight: 700; }
 .gw-back { margin-top: 1.5rem; }
+.gw-enter { appearance: none; cursor: pointer; margin-top: 0.8rem; padding: 0.65rem 1.25rem; border-radius: 999px; border: 1px solid var(--sig-amber); background: var(--sig-amber); color: #15110a; font: 600 0.95rem "IBM Plex Sans", system-ui, sans-serif; }
+.gw-enter:disabled { opacity: 0.6; cursor: default; }
