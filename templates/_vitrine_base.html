@@ -9,7 +9,7 @@
  <script>
  (function() {
  if (!('serviceWorker' in navigator)) return;
- var SW_VERSION = 'v1.8.0';
+ var SW_VERSION = 'v1.8.1';
  var lastSW = localStorage.getItem('sw-version');
  if (lastSW !== SW_VERSION) {
  caches.keys().then(function(names) {
@@ -26,47 +26,7 @@
  })();
 </script>
 
- <!-- Google Tag Manager -->
- <script>(function (w, d, s, l, i) {
- w[l] = w[l] || []; w[l].push({
- 'gtm.start':
- new Date().getTime(), event: 'gtm.js'
- }); var f = d.getElementsByTagName(s)[0],
- j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
- 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
- })(window, document, 'script', 'dataLayer', 'GTM-PKRZXV9B');</script>
- <!-- End Google Tag Manager -->
-
- <script>
- window.axeptioSettings = {
- clientId: "68963e315d089c7b7334b5d1",
- cookiesVersion: "fr-08-08-2025_fr-EU",
- googleConsentMode: {
- default: {
- analytics_storage: "denied",
- ad_storage: "denied",
- ad_user_data: "denied",
- ad_personalization: "denied",
- wait_for_update: 500
- }
- }
- };
-
- (function (d, s) {
- var t = d.getElementsByTagName(s)[0], e = d.createElement(s);
- e.async = true; e.src = "//static.axept.io/sdk.js";
- t.parentNode.insertBefore(e, t);
- })(document, "script");
-</script>
-
- <script>
- window.dataLayer = window.dataLayer || [];
- function gtag() { dataLayer.push(arguments); }
- gtag('js', new Date());
- gtag('config', 'G-5B3PEQ65HX', { send_page_view: true });
-</script>
-
- <title>{{ page.meta_title }}</title>
+  <title>{{ page.meta_title }}</title>
  <meta name="title" content="{{ page.meta_title }}">
  <meta name="description" content="{{ page.meta_description }}">
  <meta name="robots" content="{{ 'noindex, follow' if page.noindex else 'index, follow' }}">
@@ -132,9 +92,6 @@
 
  <intersite-navbar current-site="home" hide-toggle logo-src="/favicon/favicon-96x96.png"></intersite-navbar>
 
- <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PKRZXV9B" height="0" width="0"
- style="display:none;visibility:hidden"></iframe></noscript>
-
  <resurgence-header current-page="{{ page.nav_page }}"></resurgence-header>
 
  <main id="main-content">
@@ -158,7 +115,7 @@
       deferred/module scripts below, which read it. -->
  <script src="/env.js"></script>
  <script type="module" src="/components/components.js?v=4.3.2"></script>
- <script src="/styles/main.js?v=1.4.0" defer></script>
+ <script src="/styles/main.js?v=1.4.1" defer></script>
  {% block body_extra %}{% endblock %}
 </body>
 

@@ -19,6 +19,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # The whole site (static pages + the Flask app that serves them)
 COPY resurgence-web/ /app/
+COPY DevHub/static/engagement/sdk.js DevHub/static/engagement/consent.js /app/components/engagement/
+COPY DevHub/static/engagement/vendor/cookieconsent.esm.js DevHub/static/engagement/vendor/cookieconsent.css DevHub/static/engagement/vendor/LICENSE.cookieconsent /app/components/engagement/vendor/
 COPY --from=navbar /build/dist/intersite-navbar.js /app/components/intersite-navbar.js
 
 # Non-web files. app.py also refuses to serve the sources that remain.

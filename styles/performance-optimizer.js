@@ -135,7 +135,6 @@ class PerformanceOptimizer {
 
     performNonCriticalTasks() {
         // Analytics initialization
-        this.initializeAnalytics();
 
         // Service worker registration
         this.registerServiceWorker();
@@ -212,7 +211,6 @@ class PerformanceOptimizer {
     optimizeThirdPartyScripts() {
         // Optimize third-party script loading
         this.deferNonCriticalScripts();
-        this.optimizeGoogleAnalytics();
     }
 
     deferNonCriticalScripts() {
@@ -224,18 +222,6 @@ class PerformanceOptimizer {
                 script.defer = true;
             }
         });
-    }
-
-    optimizeGoogleAnalytics() {
-        // Load Google Analytics asynchronously if present
-        if (typeof gtag !== 'undefined') {
-            // Defer GA initialization
-            setTimeout(() => {
-                gtag('config', 'GA_MEASUREMENT_ID', {
-                    send_page_view: false
-                });
-            }, 3000);
-        }
     }
 
     prefetchResources() {
@@ -251,68 +237,6 @@ class PerformanceOptimizer {
             link.href = url;
             document.head.appendChild(link);
         });
-    }
-
-    initializeAnalytics() {
-        // Initialize analytics with performance tracking
-        if (typeof gtag !== 'undefined') {
-            // Track Core Web Vitals
-            this.trackCoreWebVitals();
-        }
-    }
-
-    trackCoreWebVitals() {
-        // Track Core Web Vitals metrics
-        if ('PerformanceObserver' in window) {
-            // Largest Contentful Paint
-            new PerformanceObserver((entryList) => {
-                const entries = entryList.getEntries();
-                const lastEntry = entries[entries.length - 1];
-
-                if (typeof gtag !== 'undefined') {
-                    gtag('event', 'LCP', {
-                        event_category: 'Web Vitals',
-                        value: Math.round(lastEntry.startTime),
-                        non_interaction: true
-                    });
-                }
-            }).observe({ entryTypes: ['largest-contentful-paint'] });
-
-            // First Input Delay
-            new PerformanceObserver((entryList) => {
-                const entries = entryList.getEntries();
-                entries.forEach((entry) => {
-                    const fid = entry.processingStart - entry.startTime;
-
-                    if (typeof gtag !== 'undefined') {
-                        gtag('event', 'FID', {
-                            event_category: 'Web Vitals',
-                            value: Math.round(fid),
-                            non_interaction: true
-                        });
-                    }
-                });
-            }).observe({ entryTypes: ['first-input'] });
-
-            // Cumulative Layout Shift
-            let clsValue = 0;
-            new PerformanceObserver((entryList) => {
-                const entries = entryList.getEntries();
-                entries.forEach((entry) => {
-                    if (!entry.hadRecentInput) {
-                        clsValue += entry.value;
-                    }
-                });
-
-                if (typeof gtag !== 'undefined') {
-                    gtag('event', 'CLS', {
-                        event_category: 'Web Vitals',
-                        value: Math.round(clsValue * 1000),
-                        non_interaction: true
-                    });
-                }
-            }).observe({ entryTypes: ['layout-shift'] });
-        }
     }
 
     registerServiceWorker() {

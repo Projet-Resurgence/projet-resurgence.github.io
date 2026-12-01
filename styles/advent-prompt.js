@@ -3,10 +3,25 @@
 // bord ; ce fichier ne dit que ce qui est propre au site : sa session, son
 // relais, sa feuille de style, et que la page /avent fait déjà tout.
 import { ready, getUser, apiFetch } from '../components/auth.js?v=1.0.0';
+import { loadEngagement } from '../components/engagement.js';
 import { startAdventPrompt } from './advent-prompt-core.js?v=1.0.0';
 
 startAdventPrompt({
-  ready,
+  ready: async () => {
+    const user = await ready();
+    if (!user) return;
+    const cmp = await loadEngagement();
+    if (!cmp || cmp.getConsent()) return;
+    // The native Advent dialog would cover the first-visit banner.
+    await new Promise((resolve) => {
+      const unsubscribe = cmp.subscribe((decision) => {
+        if (decision) {
+          unsubscribe();
+          resolve();
+        }
+      });
+    });
+  },
   getUser,
   apiFetch,
   styleHref: '/styles/advent-prompt.css?v=1.0.1',

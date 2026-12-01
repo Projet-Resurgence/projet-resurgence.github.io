@@ -5,30 +5,11 @@ class SEOOptimizer {
     }
 
     init() {
-        this.addPageLoadAnalytics();
         this.optimizeImages();
         this.addStructuredDataForCurrentPage();
         this.addBreadcrumbs();
         this.optimizeInternalLinking();
         this.addSocialShareMetadata();
-    }
-
-    addPageLoadAnalytics() {
-        // Track page load time for Core Web Vitals
-        window.addEventListener('load', () => {
-            if ('performance' in window) {
-                const loadTime = performance.timing.loadEventEnd - performance.timing.navigationStart;
-                console.log('Page Load Time:', loadTime, 'ms');
-
-                // Send to analytics if available
-                if (typeof gtag !== 'undefined') {
-                    gtag('event', 'timing_complete', {
-                        name: 'load',
-                        value: loadTime
-                    });
-                }
-            }
-        });
     }
 
     optimizeImages() {
@@ -288,30 +269,6 @@ class SEOOptimizer {
         }
     }
 
-    // Method to track user engagement for SEO
-    trackUserEngagement() {
-        let startTime = Date.now();
-        let maxScroll = 0;
-
-        // Track scroll depth
-        window.addEventListener('scroll', () => {
-            const scrollPercent = Math.round((window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100);
-            maxScroll = Math.max(maxScroll, scrollPercent);
-        });
-
-        // Track time on page when user leaves
-        window.addEventListener('beforeunload', () => {
-            const timeOnPage = Date.now() - startTime;
-
-            if (typeof gtag !== 'undefined') {
-                gtag('event', 'page_engagement', {
-                    time_on_page: timeOnPage,
-                    max_scroll_percentage: maxScroll
-                });
-            }
-        });
-    }
-
     // Method to improve Core Web Vitals
     optimizeCoreWebVitals() {
         // Preload critical resources
@@ -380,7 +337,6 @@ class SEOOptimizer {
 // Initialize SEO optimization when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     const seoOptimizer = new SEOOptimizer();
-    seoOptimizer.trackUserEngagement();
     seoOptimizer.optimizeCoreWebVitals();
 });
 

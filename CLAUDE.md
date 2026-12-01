@@ -135,7 +135,7 @@ The pages are still plain HTML; `app.py` only adds what a file server cannot do.
 
 | Route | Method | Purpose |
 |---|---|---|
-| `/api/auth/discord/url?next=/path` | GET | Builds the `auth.projet-resurgence.fr/sso/login` URL. `next` is site-relative only |
+| `/connexion?next=/path` | GET | Redirects to WebAuth `/login` with a validated site-relative return. The old JSON endpoint returns the same URL. |
 | `/callback` | GET | Resolves `sso_token` (query or `pr_sso_token` cookie) → site JWT → redirects to `next?token=` |
 | `/api/auth/sso/bootstrap` | POST | Cookie-only: picks up a session started on another subdomain |
 | `/api/auth/verify` | POST | Validates a site JWT |

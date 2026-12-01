@@ -1,3 +1,5 @@
+import { loadEngagement } from './engagement.js';
+
 // Footer Web Component for Projet Résurgence
 // Reusable footer component with theme support and responsive design
 
@@ -11,9 +13,32 @@ class ResurgenceFooter extends HTMLElement {
 	connectedCallback() {
 		this.render();
 		this.setupEventListeners();
+		loadEngagement().then((cmp) => {
+			if (!cmp || !this.isConnected) return;
+			const button = this.shadowRoot.querySelector('[data-consent-preferences]');
+			button.addEventListener('click', cmp.openPreferences);
+			button.hidden = false;
+			const withdraw = this.shadowRoot.querySelector('[data-consent-withdraw]');
+			const status = this.shadowRoot.querySelector('[data-consent-status]');
+			const update = (decision) => {
+				withdraw.hidden = !decision?.purposes.some((purpose) => purpose !== 'necessary');
+			};
+			update(cmp.getConsent());
+			this.unsubscribeConsent = cmp.subscribe(update);
+			withdraw.addEventListener('click', async () => {
+				button.focus();
+				try {
+					await cmp.withdraw();
+					status.textContent = 'Consentement retiré.';
+				} catch {
+					status.textContent = 'Traceurs facultatifs désactivés. Le retrait sera renvoyé à la prochaine visite.';
+				}
+			});
+		});
 	}
 
 	disconnectedCallback() {
+		this.unsubscribeConsent?.();
 		this.cleanup();
 	}
 
@@ -23,28 +48,11 @@ class ResurgenceFooter extends HTMLElement {
 			this.updateTheme(e.detail.theme);
 		});
 
-		// Handle link clicks for analytics
-		this.shadowRoot.addEventListener('click', (e) => {
-			if (e.target.tagName === 'A' && e.target.href) {
-				this.trackFooterClick(e.target);
-			}
-		});
 	}
 
 	cleanup() {
 		// Remove event listeners if needed
 		document.removeEventListener('theme-changed', this.updateTheme);
-	}
-
-	trackFooterClick(link) {
-		// Track footer link clicks for analytics
-		if (window.gtag) {
-			window.gtag('event', 'footer_link_click', {
-				'event_category': 'Footer Navigation',
-				'event_label': link.textContent.trim(),
-				'value': 1
-			});
-		}
 	}
 
 	updateTheme(theme) {
@@ -150,6 +158,17 @@ class ResurgenceFooter extends HTMLElement {
  text-decoration: underline;
  }
 
+ button.privacy-preferences {
+ background: transparent;
+ border: 0;
+ padding: 0.4rem;
+ margin-bottom: 0.5rem;
+ color: var(--text-primary);
+ font: inherit;
+ text-decoration: underline;
+ cursor: pointer;
+ }
+
  /* Responsive Design */
  @media (max-width: var(--breakpoint-tablet)) {
  .footer {
@@ -228,6 +247,9 @@ class ResurgenceFooter extends HTMLElement {
 
  <div class="footer-bottom">
  <p class="legal-links"><a href="/mentions-legales">Mentions légales</a> &middot; <a href="/confidentialite">Confidentialité</a> &middot; <a href="/cgu">Conditions d'utilisation</a></p>
+ <button type="button" class="privacy-preferences" data-consent-preferences hidden>Préférences de confidentialité</button>
+ <button type="button" class="privacy-preferences" data-consent-withdraw hidden>Retirer mon consentement</button>
+ <p data-consent-status role="status"></p>
  <p>&copy; ${this.currentYear} Projet Résurgence. Construit avec pour la communauté RP géopolitique francophone.</p>
  <p>Serveur Discord de roleplay géopolitique post-apocalyptique</p>
 </div>

@@ -235,7 +235,7 @@ class ResurgenceHeader extends HTMLElement {
                     <ul class="nav-list">${links}</ul>
                 </div>
                 <div slot="actions">
-                    <button id="login-btn" class="login-btn" type="button" hidden>Connexion</button>
+                    <button id="login-btn" class="login-btn" type="button" hidden>Se connecter</button>
                 </div>
             </pr-site-header>
         `;

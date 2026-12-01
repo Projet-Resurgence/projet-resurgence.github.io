@@ -136,15 +136,6 @@ class UniverseStories {
 		document.body.style.overflow = 'hidden';
 
 		if (this.carousel) this.carousel._pauseAutoplay();
-
-		if (window.gtag) {
-			window.gtag('event', 'story_interaction', {
-				event_category: 'Story Interaction',
-				event_label: 'modal_open',
-				story_name: story.story_name,
-				hero_name: story.hero_name
-			});
-		}
 	}
 
 	closeModal() {

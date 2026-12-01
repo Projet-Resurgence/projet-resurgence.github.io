@@ -13,12 +13,13 @@ things a static file server cannot do:
 
 import json
 import os
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode, urlsplit, urlunsplit
 
 import requests
 from flask import (
     Flask,
     Response,
+    abort,
     jsonify,
     redirect,
     render_template,
@@ -53,6 +54,9 @@ app.config["SECRET_KEY"] = SECRET_KEY
 app.register_blueprint(content_bp)
 app.register_blueprint(loyalty_bp)
 app.register_blueprint(link_preview_bp)
+
+ENGAGEMENT_ENVIRONMENT = os.getenv("RESURGENCE_WEB_ENGAGEMENT_ENVIRONMENT", "")
+ENGAGEMENT_SITE = "vitrine"
 
 # Source files that live in the repo but must never be served over HTTP.
 _PRIVATE_FILES = {
@@ -144,32 +148,50 @@ def _resolve_sso_account(token: str | None):
         return None
 
 
+def _site_return_path(value):
+    if not value:
+        return "/"
+    decoded = unquote(value)
+    if (
+        not decoded.startswith("/")
+        or decoded.startswith("//")
+        or not value.startswith("/")
+        or "\\" in decoded
+        or any(ord(char) < 32 or ord(char) == 127 for char in decoded)
+    ):
+        return "/"
+    return value
+
+
+def _login_url():
+    next_path = _site_return_path(request.args.get("next"))
+    callback_url = f"{PUBLIC_URL}/callback?{urlencode({'return_to': next_path})}"
+    return f"{WEBAUTH_PUBLIC_URL}/login?{urlencode({'return_to': callback_url})}"
+
+
+@app.route("/connexion")
+def login():
+    return redirect(_login_url())
+
+
 @app.route("/api/auth/discord/url")
 def get_auth_url():
-    # `next` is where the user lands once logged in; site-relative only, so it
-    # can never be turned into an open redirect.
-    next_path = request.args.get("next") or "/"
-    if not next_path.startswith("/") or next_path.startswith("//"):
-        next_path = "/"
-    callback_url = f"{PUBLIC_URL}/callback?{urlencode({'return_to': next_path})}"
-    sso_url = f"{WEBAUTH_PUBLIC_URL}/sso/login?{urlencode({'return_to': callback_url})}"
-    return jsonify({"url": sso_url})
+    """Compatibility endpoint for cached site clients."""
+    return jsonify({"url": _login_url()})
 
 
 @app.route("/callback")
 def auth_callback():
     sso_token = request.cookies.get(SSO_COOKIE_NAME) or request.args.get("sso_token")
     account = _resolve_sso_account(sso_token)
-    return_to = request.args.get("return_to") or "/"
-    if not return_to.startswith("/") or return_to.startswith("//"):
-        return_to = "/"
-    if not account:
-        return redirect(f"{return_to}?error=sso_session_missing")
-
-    token = generate_jwt_token(_build_user_payload(account))
-    sep = "&" if "?" in return_to else "?"
-    response = redirect(f"{return_to}{sep}token={token}")
-    if request.args.get("sso_token") and not request.cookies.get(SSO_COOKIE_NAME):
+    return_to = urlsplit(_site_return_path(request.args.get("return_to")))
+    result = (
+        {"token": generate_jwt_token(_build_user_payload(account))}
+        if account else {"error": "sso_session_missing"}
+    )
+    query = "&".join(filter(None, (return_to.query, urlencode(result))))
+    response = redirect(urlunsplit(return_to._replace(query=query)))
+    if account and request.args.get("sso_token") and not request.cookies.get(SSO_COOKIE_NAME):
         response.set_cookie(
             SSO_COOKIE_NAME, sso_token, httponly=True, samesite="Lax", path="/"
         )
@@ -430,6 +452,11 @@ def env_js():
             "authUrl": WEBAUTH_PUBLIC_URL,
             "siteUrl": PUBLIC_URL,
             "mapUrl": MAP_PUBLIC_URL,
+            "engagement": (
+                {"environment": ENGAGEMENT_ENVIRONMENT, "site": ENGAGEMENT_SITE}
+                if ENGAGEMENT_ENVIRONMENT in {"development", "preprod", "production"}
+                else None
+            ),
         },
         separators=(",", ":"),
     )
@@ -439,6 +466,45 @@ def env_js():
     )
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@app.route("/runtime/engagement/<environment>/<site>/<operation>", methods=["GET", "POST"])
+def engagement_runtime(environment, site, operation):
+    """Expose the site's CMP runtime only. DevHub administration stays private."""
+    methods = {"config": "GET", "decisions": "POST", "withdraw": "POST"}
+    if (
+        environment not in {"development", "preprod", "production"}
+        or environment != ENGAGEMENT_ENVIRONMENT
+        or site != ENGAGEMENT_SITE
+        or request.method != methods.get(operation)
+    ):
+        abort(404)
+    headers = {"Accept": "application/json"}
+    body = None
+    if request.method == "POST":
+        if request.headers.get("Origin") != PUBLIC_URL:
+            abort(403)
+        if not request.is_json or not request.content_length or request.content_length >= 16_384:
+            abort(400)
+        body = request.get_data()
+        headers.update({"Origin": PUBLIC_URL, "Content-Type": request.mimetype})
+    try:
+        upstream = requests.request(
+            request.method,
+            f"http://devhub:5011/runtime/engagement/{environment}/{site}/{operation}",
+            headers=headers,
+            data=body,
+            timeout=3,
+            allow_redirects=False,
+        )
+    except requests.RequestException:
+        upstream = None
+    if upstream is None or upstream.headers.get("Content-Type", "").split(";")[0] != "application/json":
+        return jsonify(error="Préférences de confidentialité indisponibles"), 503
+    return Response(
+        upstream.content, status=upstream.status_code, mimetype="application/json",
+        headers={"Referrer-Policy": "no-referrer"},
+    )
 
 
 @app.route("/health")

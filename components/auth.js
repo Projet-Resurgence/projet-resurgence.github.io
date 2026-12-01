@@ -35,15 +35,9 @@ function isAdmin() {
     return !!(_user && _user.is_admin);
 }
 
-async function login() {
-    const next = window.location.pathname + window.location.search;
-    try {
-        const r = await fetch(`/api/auth/discord/url?next=${encodeURIComponent(next)}`);
-        const data = await r.json();
-        if (data.url) window.location.href = data.url;
-    } catch (e) {
-        console.error('Login unavailable', e);
-    }
+function login() {
+    const { pathname, search, hash } = window.location;
+    window.location.assign(`/connexion?next=${encodeURIComponent(pathname + search + hash)}`);
 }
 
 function logout() {
