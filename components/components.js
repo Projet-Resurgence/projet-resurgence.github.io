@@ -23,7 +23,7 @@ class ComponentManager {
 
 			// Calendrier de l'Avent : l'invitation par-dessus la page quand une
 			// case est à capter. Sans attendre et sans pouvoir casser le reste.
-			import('../styles/advent-prompt.js?v=1.2.0').catch(() => {});
+			import('../styles/advent-prompt.js?v=1.3.1').catch(() => {});
 
 			// Register components
 			this.registerComponent('resurgence-header', ResurgenceHeader);
