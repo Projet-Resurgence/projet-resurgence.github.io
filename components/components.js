@@ -13,13 +13,17 @@ class ComponentManager {
 
 		try {
 			// Load header component
-			const { default: ResurgenceHeader } = await import('./header-component.js?v=3.3.0');
+			const { default: ResurgenceHeader } = await import('./header-component.js?v=3.3.1');
 
 			// Load footer component
 			const { default: ResurgenceFooter } = await import('./footer-component.js?v=1.7.0');
 
 			// Load intersite navbar
 			await import('./intersite-navbar.js?v=1.10.0');
+
+			// Calendrier de l'Avent : l'invitation par-dessus la page quand une
+			// case est à capter. Sans attendre et sans pouvoir casser le reste.
+			import('../styles/advent-prompt.js?v=1.0.0').catch(() => {});
 
 			// Register components
 			this.registerComponent('resurgence-header', ResurgenceHeader);

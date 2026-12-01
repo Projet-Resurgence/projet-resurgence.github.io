@@ -5,6 +5,7 @@
 // Tout texte venant des données passe par textContent ; seul `body_html`, rendu
 // côté serveur par content_markdown.py (le seul moteur du site), est injecté tel quel.
 import { ready, apiFetch, login } from '../components/auth.js?v=1.0.0';
+import { el, fmtNum, describeRewards as rewardsFor, mediaNodes } from './advent-common.js?v=1.0.0';
 
 const root = document.querySelector('.sig-page');
 const KEY = root.dataset.eventKey;
@@ -19,14 +20,6 @@ const fmtDate = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
   timeZone: 'Europe/Paris',
 });
-const fmtNum = new Intl.NumberFormat('fr-FR');
-
-function el(tag, cls, text) {
-  const node = document.createElement(tag);
-  if (cls) node.className = cls;
-  if (text !== undefined && text !== null) node.textContent = text;
-  return node;
-}
 
 function stateLabel(s) {
   return {
@@ -164,27 +157,7 @@ function renderAll() {
 // ── Transmission (dialogue) ────────────────────────────────────────────────
 
 function describeRewards(rewards, granted) {
-  const box = el('div', 'sig-rewards');
-  const items = granted
-    ? [
-      ...(granted.points ? [{ kind: 'points', points: granted.points }] : []),
-      ...(granted.items || []).map((i) => ({ kind: 'item', name: i.name, serial: i.serial_no, limit: i.edition_limit })),
-      ...(granted.converted || []).map((i) => ({ kind: 'converted', name: i.name, points: i.points })),
-      ...((granted.completion && granted.completion.items) || []).map((i) => ({ kind: 'item', name: `Complet ! ${i.name}`, rarity: 'legendaire' })),
-    ]
-    : (rewards || []).map((r) => (r.kind === 'points'
-      ? { kind: 'points', points: r.points }
-      : { kind: 'item', name: r.collectible.name, rarity: r.collectible.rarity, type: r.collectible.type_label }));
-  for (const r of items) {
-    if (r.kind === 'points') box.append(el('span', 'sig-reward is-points', `+${fmtNum.format(r.points)} ${CURRENCY}`));
-    else if (r.kind === 'item') {
-      const label = r.serial ? `${r.name} · n°${r.serial}/${r.limit}` : r.name;
-      box.append(el('span', `sig-reward is-item${r.rarity ? ` rarity-${r.rarity}` : ''}`, label));
-    } else if (r.kind === 'converted') {
-      box.append(el('span', 'sig-reward is-converted', `${r.name} déjà possédé : +${r.points} ${CURRENCY}`));
-    }
-  }
-  return box;
+  return rewardsFor(rewards, granted, CURRENCY);
 }
 
 function openSlot(position) {
@@ -207,23 +180,7 @@ function openSlot(position) {
     $('[data-dialog-title]').textContent = slot.title || `Transmission n°${position}`;
     const body = $('[data-dialog-body]');
     body.innerHTML = slot.body_html || ''; // rendu serveur (content_markdown.py)
-    for (const m of slot.media || []) {
-      if (m.kind === 'audio') {
-        const fig = el('figure', 'sig-audio');
-        const audio = document.createElement('audio');
-        audio.controls = true;
-        audio.preload = 'none';
-        audio.src = `/api/loyalty/media/${encodeURIComponent(m.key)}`;
-        fig.append(el('figcaption', null, m.title), audio);
-        $('[data-dialog-media]').append(fig);
-      } else if (m.kind === 'image') {
-        const img = document.createElement('img');
-        img.src = `/api/loyalty/media/${encodeURIComponent(m.key)}`;
-        img.alt = m.title || '';
-        img.loading = 'lazy';
-        $('[data-dialog-media]').append(img);
-      }
-    }
+    $('[data-dialog-media]').append(...mediaNodes(slot.media));
     $('[data-dialog-rewards]').append(describeRewards(slot.rewards, slot.granted));
     if (slot.state === 'claimed') {
       claimBtn.hidden = true;

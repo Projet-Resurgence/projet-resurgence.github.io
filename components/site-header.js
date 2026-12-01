@@ -617,8 +617,8 @@ a.brand {
   top: calc(100% + 8px);
   right: 0;
   z-index: 60;
-  min-width: 200px;
-  padding: 6px;
+  min-width: 230px;
+  padding: 8px;
   background: var(--_bg-raised);
   border: 1px solid var(--_border-mid);
   border-radius: 10px;
@@ -637,21 +637,23 @@ a.brand {
      .tab-dropdown-item, la règle vivait dans la source et dans aucune copie
      servie — même dérive, même cause. */
   text-decoration: none;
-  /* Centré horizontalement : les entrées étaient collées à gauche, chacune sur
-     toute la largeur du menu, ce qui laissait une bande vide à droite d'autant
-     plus visible que les libellés sont courts. */
-  justify-content: center;
-  gap: 8px;
+  /* Comme les autres menus déroulants (Mili-Tech, Staff…) : une colonne
+     d'icônes alignée à gauche, puis les libellés, avec la même marge. Les
+     entrées étaient centrées, chacune à sa longueur, et la liste avait l'air
+     justifiée (retour du 2026-12-01). */
+  justify-content: flex-start;
+  gap: 11px;
   width: 100%;
   box-sizing: border-box;
-  padding: 8px 12px;
+  padding: 9px 10px;
   background: none;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--_text-secondary);
-  font-family: inherit;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 0.85rem;
-  text-align: center;
+  font-weight: 500;
+  text-align: left;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s, color 0.15s;
@@ -678,6 +680,23 @@ a.brand {
   color: var(--_gold);
 }
 
+.menu-item:focus-visible, ::slotted([slot="menu"]:focus-visible) {
+  outline: 2px solid var(--_gold);
+  outline-offset: -2px;
+}
+
+/* Le titre du menu, comme .tab-dd-title des autres menus déroulants. */
+.menu-title {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--_text-muted);
+  padding: 4px 10px 8px;
+  border-bottom: 1px solid var(--_border-mid);
+  margin-bottom: 4px;
+}
+
 .menu-item.logout { color: var(--_danger); }
 .menu-item.logout:hover { background: rgba(239, 68, 68, 0.1); color: var(--_danger); }
 .menu-item[hidden] { display: none; }
@@ -689,6 +708,9 @@ a.brand {
 }
 
 .menu-sep[hidden] { display: none; }
+/* Sépare l'identité (téléphone) du reste : sans identité affichée au-dessus,
+   il doublait la ligne sous le titre du menu. */
+.menu-sep-user { display: none; }
 
 /* Cog fallback for balance + country identity when the header row can't fit
    them (see the 900px breakpoint below). Hidden on wide screens even when
@@ -904,7 +926,8 @@ class PrSiteHeader extends HTMLElement {
               aria-label="Paramètres" aria-haspopup="true" aria-expanded="false">
               ${iconSvg('settings')}
             </button>
-            <div class="cog-menu" id="cogMenu" role="menu">
+            <div class="cog-menu" id="cogMenu" role="menu" aria-label="Paramètres">
+              <div class="menu-title" aria-hidden="true">Paramètres</div>
               <div class="menu-user" id="menuUser" hidden>
                 <img class="menu-user-flag" id="menuUserFlag" alt="" hidden>
                 <div class="menu-user-info">

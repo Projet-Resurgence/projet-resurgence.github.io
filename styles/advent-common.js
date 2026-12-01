@@ -1,0 +1,65 @@
+// Calendrier de l'Avent — ce que la page /avent et l'invitation par-dessus le
+// site (advent-prompt.js) affichent de la même façon : lots d'une case,
+// médias d'une transmission. Un seul rendu, deux usages : deux copies
+// finiraient par annoncer des lots différents pour la même case.
+//
+// Tout texte venant des données passe par textContent ; seul `body_html`, rendu
+// côté serveur par content_markdown.py, est injecté tel quel — par l'appelant.
+
+export const fmtNum = new Intl.NumberFormat('fr-FR');
+
+export function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+/** Les lots d'une case : annoncés (`rewards`) avant ouverture, reçus
+ *  (`granted`, réponse de la réclamation) après. */
+export function describeRewards(rewards, granted, currency = 'Éclats') {
+  const box = el('div', 'sig-rewards');
+  const items = granted
+    ? [
+      ...(granted.points ? [{ kind: 'points', points: granted.points }] : []),
+      ...(granted.items || []).map((i) => ({ kind: 'item', name: i.name, serial: i.serial_no, limit: i.edition_limit })),
+      ...(granted.converted || []).map((i) => ({ kind: 'converted', name: i.name, points: i.points })),
+      ...((granted.completion && granted.completion.items) || []).map((i) => ({ kind: 'item', name: `Complet ! ${i.name}`, rarity: 'legendaire' })),
+    ]
+    : (rewards || []).map((r) => (r.kind === 'points'
+      ? { kind: 'points', points: r.points }
+      : { kind: 'item', name: r.collectible.name, rarity: r.collectible.rarity, type: r.collectible.type_label }));
+  for (const r of items) {
+    if (r.kind === 'points') box.append(el('span', 'sig-reward is-points', `+${fmtNum.format(r.points)} ${currency}`));
+    else if (r.kind === 'item') {
+      const label = r.serial ? `${r.name} · n°${r.serial}/${r.limit}` : r.name;
+      box.append(el('span', `sig-reward is-item${r.rarity ? ` rarity-${r.rarity}` : ''}`, label));
+    } else if (r.kind === 'converted') {
+      box.append(el('span', 'sig-reward is-converted', `${r.name} déjà possédé : +${r.points} ${currency}`));
+    }
+  }
+  return box;
+}
+
+/** Les médias d'une case ouverte : lecteur audio (la bande originale), image. */
+export function mediaNodes(media) {
+  const nodes = [];
+  for (const m of media || []) {
+    if (m.kind === 'audio') {
+      const fig = el('figure', 'sig-audio');
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.src = `/api/loyalty/media/${encodeURIComponent(m.key)}`;
+      fig.append(el('figcaption', null, m.title), audio);
+      nodes.push(fig);
+    } else if (m.kind === 'image') {
+      const img = document.createElement('img');
+      img.src = `/api/loyalty/media/${encodeURIComponent(m.key)}`;
+      img.alt = m.title || '';
+      img.loading = 'lazy';
+      nodes.push(img);
+    }
+  }
+  return nodes;
+}
