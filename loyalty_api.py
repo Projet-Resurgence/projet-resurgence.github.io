@@ -196,6 +196,45 @@ def api_event(key):
     return _no_store(payload, status)
 
 
+#: Ce qu'un joueur peut encore capter : la case du jour, ou un rattrapage.
+PROMPT_STATES = ("open", "catch_up")
+
+
+@loyalty_bp.route("/api/loyalty/prompt")
+def api_prompt():
+    """Les cases à capter MAINTENANT par le joueur connecté — pour l'invitation
+    qui s'ouvre par-dessus n'importe quelle page du site (`styles/advent-prompt.js`).
+
+    Sans session, ou hors période : rien à proposer (200, liste vide), jamais une
+    erreur affichée sur une page qui ne parle pas de l'Avent. La clé de
+    l'événement reste ici : le navigateur n'a pas à la connaître pour savoir
+    s'il y a quelque chose à ouvrir. Les cases sont triées pour l'invitation :
+    la plus récente des cases ouvertes d'abord, puis les rattrapages, du plus
+    ancien au plus récent.
+    """
+    user = _optional_user()
+    raw = str((user or {}).get("account_id") or "")
+    empty = {"success": True, "data": {"event_key": ADVENT_EVENT, "claimable": []}}
+    if not raw.isdigit():
+        return _no_store(empty, 200)
+    try:
+        payload, status = _json(_relay_call("GET", f"/loyalty/me/events/{ADVENT_EVENT}", int(raw)))
+    except requests.RequestException:
+        return _no_store(empty, 200)
+    event = payload.get("data") if status == 200 and isinstance(payload.get("data"), dict) else None
+    if not event:
+        return _no_store(empty, 200)
+    event = _with_rendered_bodies(event)
+    slots = [s for s in event.get("slots") or [] if s.get("state") in PROMPT_STATES]
+    slots.sort(key=lambda s: (0, -(s.get("position") or 0)) if s.get("state") == "open"
+               else (1, s.get("position") or 0))
+    return _no_store({"success": True, "data": {
+        "event_key": ADVENT_EVENT,
+        "title": event.get("title"),
+        "claimable": slots,
+    }}, 200)
+
+
 def _player_post(endpoint):
     account_id = _account_id()
     if not account_id:

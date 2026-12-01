@@ -1,0 +1,86 @@
+/* Invitation du calendrier de l'Avent, par-dessus n'importe quelle page
+   (styles/advent-prompt.js). Chargée seulement quand il y a une case à capter.
+   Les jetons viennent de vitrine.css ; les valeurs de repli couvrent les
+   anciennes pages qui ne la chargent pas (rp-geopolitique, 404). */
+.adv-pop {
+  --adv-amber: var(--v-gold, #D5B654);
+  --adv-glow: rgba(224, 168, 79, 0.35);
+  /* `margin: auto` : la remise à zéro globale du site (margin: 0) annule le centrage natif. */
+  position: fixed; inset: 0; margin: auto; height: fit-content;
+  width: min(560px, calc(100vw - 2rem)); max-height: calc(100vh - 3rem); overflow: auto;
+  box-sizing: border-box; padding: 1.6rem 1.6rem 1.4rem;
+  border: 1px solid var(--v-gold-line, rgba(213, 182, 84, 0.35)); border-radius: 16px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    var(--v-bg-base, #0e0e0e);
+  color: var(--v-ink, #f4f2ee);
+  font: 400 0.95rem/1.55 "IBM Plex Sans", system-ui, sans-serif;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+.adv-pop::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(2px); }
+.adv-pop.is-celebrating { animation: adv-pop-pulse 0.5s ease 3; }
+@keyframes adv-pop-pulse { 50% { box-shadow: 0 0 0 1px var(--adv-amber), 0 0 40px var(--adv-glow); } }
+@media (prefers-reduced-motion: reduce) { .adv-pop.is-celebrating { animation: none; } }
+
+.adv-pop-close {
+  position: absolute; top: 0.55rem; right: 0.75rem; appearance: none; background: none; border: 0;
+  color: var(--v-ink-muted, rgba(240, 240, 240, 0.62)); font-size: 1.7rem; line-height: 1; cursor: pointer;
+}
+.adv-pop-close:hover { color: var(--v-ink, #f4f2ee); }
+.adv-pop-kicker {
+  margin: 0 2rem 0.45rem 0; color: var(--adv-amber);
+  font: 600 0.78rem "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.adv-pop-title { margin: 0 0 0.6rem; font: 800 1.45rem/1.2 "Archivo", system-ui, sans-serif; }
+.adv-pop-lead { margin: 0 0 0.9rem; color: var(--v-ink-soft, rgba(240, 240, 240, 0.72)); }
+.adv-pop-lead:empty { display: none; }
+.adv-pop-lead strong { color: var(--v-ink, #f4f2ee); }
+.adv-pop-more { color: var(--v-ink-muted, rgba(240, 240, 240, 0.62)); }
+.adv-pop-media img { max-width: 100%; border-radius: 10px; margin-bottom: 0.9rem; }
+.adv-pop-body:empty { display: none; }
+.adv-pop-body { margin-bottom: 0.9rem; max-height: 40vh; overflow: auto; }
+.adv-pop-rewards { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.adv-pop-rewards:empty { display: none; }
+.adv-pop-rewards-label { font-size: 0.85rem; color: var(--v-ink-muted, rgba(240, 240, 240, 0.62)); }
+.adv-pop-msg { min-height: 1.3em; margin: 0.6rem 0 0; color: var(--v-ink-soft, rgba(240, 240, 240, 0.72)); }
+.adv-pop-msg:empty { min-height: 0; margin: 0; }
+.adv-pop-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
+
+.adv-pop-btn {
+  appearance: none; cursor: pointer; border-radius: 999px; padding: 0.65rem 1.25rem; text-decoration: none;
+  font: 600 0.92rem "IBM Plex Sans", system-ui, sans-serif; display: inline-flex; align-items: center;
+  border: 1px solid var(--v-line-strong, rgba(255, 255, 255, 0.12));
+  background: transparent; color: var(--v-ink, #f4f2ee);
+  transition: box-shadow 0.15s ease, opacity 0.15s ease;
+}
+.adv-pop-btn.is-primary { background: var(--adv-amber); border-color: var(--adv-amber); color: #15110a; }
+.adv-pop-btn:hover:not(:disabled) { box-shadow: 0 0 0 4px var(--v-gold-veil, rgba(213, 182, 84, 0.12)); }
+.adv-pop-btn:focus-visible { outline: 2px solid var(--adv-amber); outline-offset: 3px; }
+.adv-pop-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* Lots et piste audio : mêmes nœuds que la page /avent (advent-common.js),
+   dont la feuille loyalty.css n'est pas chargée ailleurs. */
+.adv-pop .sig-rewards { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.adv-pop .sig-reward {
+  padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+  border: 1px solid var(--rarity, var(--v-line-strong, rgba(255, 255, 255, 0.12)));
+}
+.adv-pop .sig-reward.is-points { border-color: var(--adv-amber); color: var(--adv-amber); }
+.adv-pop .sig-reward.is-item { background: var(--v-gold-wash, rgba(213, 182, 84, 0.06)); }
+.adv-pop .sig-reward.is-converted { color: var(--v-ink-muted, rgba(240, 240, 240, 0.62)); }
+.adv-pop .rarity-rare { --rarity: #6fa8dc; }
+.adv-pop .rarity-epique { --rarity: #b48ee0; }
+.adv-pop .rarity-legendaire { --rarity: #e0a84f; }
+.adv-pop .rarity-unique { --rarity: #e06f6f; }
+.adv-pop .sig-audio {
+  margin: 0 0 1rem; padding: 0.8rem 0.9rem; border-radius: 12px;
+  border: 1px solid var(--v-gold-line, rgba(213, 182, 84, 0.35)); background: var(--v-gold-wash, rgba(213, 182, 84, 0.06));
+}
+.adv-pop .sig-audio figcaption { font: 600 0.82rem "IBM Plex Mono", ui-monospace, monospace; color: var(--adv-amber); margin-bottom: 0.45rem; }
+.adv-pop .sig-audio audio { width: 100%; }
+
+@media (max-width: 480px) {
+  .adv-pop { padding: 1.3rem 1.1rem 1.1rem; }
+  .adv-pop-actions { flex-direction: column; }
+  .adv-pop-btn { justify-content: center; }
+}
