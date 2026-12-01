@@ -1,0 +1,37 @@
+{% extends "_vitrine_base.html" %}
+
+{% block head_extra %}
+ <link rel="stylesheet" href="/styles/loyalty.css?v=1.2.0">
+{% endblock %}
+
+{% block content %}
+<div class="sig-page gw-page">
+ <header class="sig-hero v-shell">
+  <p class="sig-kicker">Programme de fidélité · Tirages au sort</p>
+  <h1 class="sig-title">Giveaways</h1>
+  <p class="sig-lede">Des tirages gratuits pour la communauté : une participation par compte, sans dépense
+   d'Éclats, sans avantage lié à un abonnement. Les gagnants sont contactés par l'administration.</p>
+ </header>
+
+ <section class="v-shell gw-section" aria-labelledby="gw-current">
+  <h2 id="gw-current" class="gw-h2">En cours</h2>
+  {% if giveaways.current %}
+  <div class="gw-grid">
+   {% for g in giveaways.current %}{% include "_giveaway_card.html" %}{% endfor %}
+  </div>
+  {% else %}
+  <p class="gw-empty">Aucun tirage en cours. Gardez la radio allumée.</p>
+  {% endif %}
+ </section>
+
+ {% if giveaways.past %}
+ <section class="v-shell gw-section" aria-labelledby="gw-past">
+  <h2 id="gw-past" class="gw-h2">Historique</h2>
+  <div class="gw-grid">
+   {% for g in giveaways.past %}{% include "_giveaway_card.html" %}{% endfor %}
+  </div>
+ </section>
+ {% endif %}
+</div>
+<script type="module" src="/styles/giveaways.js?v=1.0.0"></script>
+{% endblock %}

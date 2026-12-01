@@ -1,0 +1,10 @@
+{% set phase_label = {"upcoming": "Bientôt", "open": "Ouvert", "closed": "Clos — tirage à venir", "drawn": "Tiré", "cancelled": "Annulé"} %}
+<article class="gw-card is-{{ g.phase }}" data-giveaway="{{ g.key }}">
+ {% if g.media_key %}<img class="gw-card-img" src="/api/loyalty/media/{{ g.media_key }}" alt="" loading="lazy">{% endif %}
+ <p class="gw-phase">{{ phase_label.get(g.phase, g.phase) }}</p>
+ <h3 class="gw-card-title"><a href="/giveaways/{{ g.key }}">{{ g.title }}</a></h3>
+ {% if g.summary %}<p class="gw-card-summary">{{ g.summary }}</p>{% endif %}
+ <ul class="gw-prizes">{% for p in g.prizes %}<li class="sig-reward is-giveaway">{{ p.label }}</li>{% endfor %}</ul>
+ <p class="gw-meta">{{ g.winners_count }} gagnant{{ "s" if g.winners_count > 1 }} · {{ g.participants }} participation{{ "s" if g.participants != 1 }}</p>
+ <p class="gw-mine" data-mine hidden></p>
+</article>

@@ -321,3 +321,74 @@ def api_media(key):
     passthrough["X-Content-Type-Options"] = "nosniff"
     return Response(stream_with_context(upstream.iter_content(64 * 1024)), status=upstream.status_code,
                     headers=passthrough, direct_passthrough=True)
+
+
+# ── Giveaways (docs/technical/giveaways.md) ─────────────────────────────────
+# Pages rendues côté serveur avec la projection PUBLIQUE de PR_API (embargo :
+# un giveaway pas encore visible n'existe pas, 404). Description et règlement
+# sortent rendus par content_markdown (règle 6b). La participation du joueur
+# arrive après, par le relais, en no-store.
+
+_GIVEAWAY_KEY = re.compile(r"^[a-z0-9][a-z0-9-]{1,59}$")
+
+
+def _render_giveaway(g: dict) -> dict:
+    for field in ("description_md", "rules_md"):
+        md = g.pop(field, None)
+        g[field.replace("_md", "_html")] = render_markdown(md) if md else ""
+    return g
+
+
+def fetch_giveaways() -> dict:
+    try:
+        resp = requests.get(f"{PR_API_URL}/loyalty/giveaways", timeout=8)
+        data = (resp.json() or {}).get("data") or {} if resp.status_code == 200 else {}
+    except (requests.RequestException, ValueError):
+        data = {}
+    return {k: [_render_giveaway(g) for g in data.get(k) or []] for k in ("current", "past")}
+
+
+def fetch_giveaway(key: str) -> dict | None:
+    try:
+        resp = requests.get(f"{PR_API_URL}/loyalty/giveaways/{key}", timeout=8)
+        if resp.status_code != 200:
+            return None
+        return _render_giveaway((resp.json() or {}).get("data") or {})
+    except (requests.RequestException, ValueError):
+        return None
+
+
+@loyalty_bp.route("/giveaways")
+@loyalty_bp.route("/giveaways/")
+def page_giveaways():
+    page = {"meta_title": "Giveaways — Projet Résurgence",
+            "meta_description": "Les tirages au sort gratuits de la communauté Résurgence, en cours et passés.",
+            "nav_page": "giveaways"}
+    response = Response(render_template("giveaways.html", page=page, slug="giveaways",
+                                        giveaways=fetch_giveaways(), public_url=PUBLIC_URL))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@loyalty_bp.route("/giveaways/<key>")
+def page_giveaway(key):
+    giveaway = fetch_giveaway(key) if _GIVEAWAY_KEY.match(key) else None
+    if giveaway is None:
+        return Response(render_template("giveaway.html", page={"meta_title": "Giveaway introuvable — Projet Résurgence",
+                                                               "meta_description": "Ce tirage n'existe pas, ou pas encore.",
+                                                               "noindex": True, "nav_page": "giveaways"},
+                                        slug="giveaways", giveaway=None, public_url=PUBLIC_URL), status=404,
+                        headers={"Cache-Control": "no-store"})
+    page = {"meta_title": f"{giveaway['title']} — Giveaway · Projet Résurgence",
+            "meta_description": giveaway.get("summary") or "Un tirage au sort gratuit de la communauté Résurgence.",
+            "nav_page": "giveaways"}
+    response = Response(render_template("giveaway.html", page=page, slug="giveaways", giveaway=giveaway,
+                                        public_url=PUBLIC_URL))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@loyalty_bp.route("/api/loyalty/giveaways/mine")
+@require_auth
+def api_my_giveaways():
+    return _player_get("/loyalty/me/giveaways")
