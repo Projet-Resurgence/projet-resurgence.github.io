@@ -98,6 +98,11 @@ function close() {
   if (typeof dialog.close === 'function' && dialog.open) dialog.close(); else dialog.removeAttribute('open');
 }
 
+const deadlineFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris',
+});
+const deadlineLabel = (iso) => `${deadlineFormat.format(new Date(iso))}`;
+
 /** Étape 1 : l'invitation. */
 function showInvite() {
   const slot = state.queue[0];
@@ -109,6 +114,8 @@ function showInvite() {
     el('strong', null, slotLabel(slot)),
     slot.teaser ? el('span', 'adv-pop-teaser', ` — ${slot.teaser}`) : '',
     others > 0 ? el('span', 'adv-pop-more', ` (et ${others} autre${others > 1 ? 's' : ''} à capter)`) : '',
+    // Fenêtre de rattrapage : dire jusqu'à quand, tel que le serveur l'appliquera (borne exclue).
+    slot.claimable_until ? el('span', 'adv-pop-deadline', ` À capter avant ${deadlineLabel(slot.claimable_until)}.`) : '',
   );
   q('[data-media]').replaceChildren();
   q('[data-body]').replaceChildren();
