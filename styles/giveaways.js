@@ -21,7 +21,23 @@ async function main() {
     const out = node.querySelector('[data-mine]');
     if (!out) return;
     if (!g) {
-      if (node.closest('.is-open') || node.matches('header')) {
+      const enter = node.querySelector('[data-enter]');
+      if (enter) {
+        // Giveaway à participation directe : un geste, gratuit, une fois.
+        enter.hidden = false;
+        enter.addEventListener('click', async () => {
+          enter.disabled = true;
+          const answer = await apiFetch(`/api/loyalty/giveaways/${encodeURIComponent(enter.dataset.enter)}/enter`, { method: 'POST' });
+          if (answer && answer.success) {
+            enter.remove();
+            out.textContent = '✓ Vous participez à ce tirage.';
+          } else {
+            enter.disabled = false;
+            out.textContent = (answer && answer.error) || 'La participation n\'a pas pu être enregistrée. Réessayez.';
+          }
+          out.hidden = false;
+        });
+      } else if (node.closest('.is-open') || node.matches('header')) {
         out.textContent = 'Vous ne participez pas à ce tirage.';
         out.hidden = false;
       }

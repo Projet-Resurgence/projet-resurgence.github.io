@@ -388,6 +388,16 @@ def page_giveaway(key):
     return response
 
 
+@loyalty_bp.route("/api/loyalty/giveaways/<key>/enter", methods=["POST"])
+@require_auth
+def api_enter_giveaway(key):
+    """Participation directe à un giveaway indépendant d'un calendrier. Le
+    compte est celui du jeton ; PR_API décide de l'éligibilité et de l'unicité."""
+    if not _GIVEAWAY_KEY.match(key):
+        return _no_store({"success": False, "error": "Giveaway introuvable."}, 404)
+    return _player_post(f"/loyalty/me/giveaways/{key}/enter")
+
+
 @loyalty_bp.route("/api/loyalty/giveaways/mine")
 @require_auth
 def api_my_giveaways():

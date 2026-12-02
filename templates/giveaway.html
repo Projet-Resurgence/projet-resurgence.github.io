@@ -1,7 +1,7 @@
 {% extends "_vitrine_base.html" %}
 
 {% block head_extra %}
- <link rel="stylesheet" href="/styles/loyalty.css?v=1.2.0">
+ <link rel="stylesheet" href="/styles/loyalty.css?v=1.3.0">
 {% endblock %}
 
 {% block content %}
@@ -28,6 +28,9 @@
    {% if g.draw_at %}· tirage le <time datetime="{{ g.draw_at }}" data-local>{{ g.draw_at }}</time>{% endif %}
   </p>
   <p class="gw-mine" data-mine hidden></p>
+  {% if g.direct_entry and g.phase == "open" %}
+  <button type="button" class="adv-pop-btn is-primary gw-enter" data-enter="{{ g.key }}" hidden>Participer gratuitement</button>
+  {% endif %}
  </header>
 
  <section class="v-shell gw-section">
@@ -58,5 +61,5 @@
  </section>
 {% endif %}
 </div>
-<script type="module" src="/styles/giveaways.js?v=1.0.0"></script>
+<script type="module" src="/styles/giveaways.js?v=1.1.0"></script>
 {% endblock %}
