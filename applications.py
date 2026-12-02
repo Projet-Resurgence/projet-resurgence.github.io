@@ -81,7 +81,10 @@ def read_manifest() -> dict | None:
     if not platforms:
         return None
     version = str(manifest.get("version") or "")
-    return {"version": version if re.fullmatch(r"[0-9.]{1,12}", version) else "", "platforms": platforms}
+    # « 0.0.0 » est la version des constructions hors release (préproduction) :
+    # ce n'est pas une version à annoncer.
+    shown = version if re.fullmatch(r"[0-9.]{1,12}", version) and version != "0.0.0" else ""
+    return {"version": shown, "platforms": platforms}
 
 
 @applications_bp.route("/applications")
