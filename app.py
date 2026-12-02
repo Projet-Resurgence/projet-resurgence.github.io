@@ -54,6 +54,9 @@ app.config["SECRET_KEY"] = SECRET_KEY
 app.register_blueprint(content_bp)
 app.register_blueprint(loyalty_bp)
 app.register_blueprint(link_preview_bp)
+from applications import applications_bp  # noqa: E402
+
+app.register_blueprint(applications_bp)
 
 ENGAGEMENT_ENVIRONMENT = os.getenv("RESURGENCE_WEB_ENGAGEMENT_ENVIRONMENT", "")
 ENGAGEMENT_SITE = "vitrine"

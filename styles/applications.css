@@ -1,0 +1,56 @@
+/* Page « Applications ». Jetons du site (--v-*) uniquement : le thème
+   clair/sombre suit sans règle dédiée, et le texte posé sur l'or prend
+   --v-on-gold, jamais la couleur de texte de la page. */
+
+.apps-page { padding-top: clamp(2rem, 6vw, 4.5rem); padding-bottom: 4rem; }
+.apps-page [hidden] { display: none !important; }
+.apps-kicker {
+  font-family: var(--v-mono); text-transform: uppercase; letter-spacing: 0.14em;
+  font-size: 0.78rem; color: var(--v-gold); margin: 0 0 0.6rem;
+}
+.apps-hero h1 {
+  font-family: var(--v-logo); font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.02;
+  letter-spacing: 0.02em; margin: 0 0 1rem;
+}
+.apps-lede { max-width: 62ch; color: var(--v-ink-soft); font-size: 1.08rem; line-height: 1.6; margin: 0 0 2rem; }
+.apps-unavailable, .apps-detected {
+  max-width: 70ch; padding: 1rem 1.2rem; border: 1px solid var(--v-gold-line);
+  background: var(--v-gold-wash); color: var(--v-ink); border-radius: 10px; line-height: 1.55;
+}
+.apps-detected { margin: 0 0 1.5rem; }
+
+.apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: 1rem; }
+.apps-card {
+  display: flex; flex-direction: column; gap: 0.9rem; padding: 1.25rem;
+  border: 1px solid var(--v-line-strong); border-radius: 12px; background: var(--v-bg-panel);
+  scroll-margin-top: 6rem;
+}
+.apps-card.is-recommended { border-color: var(--v-gold); box-shadow: 0 0 0 1px var(--v-gold-line); }
+.apps-card:target { border-color: var(--v-gold); }
+.apps-card h2 {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  font-family: "Archivo", var(--v-body); font-weight: 700; font-size: 1.3rem; margin: 0;
+}
+.apps-badge {
+  font-family: var(--v-mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 0.25rem 0.5rem; border-radius: 6px;
+  background: var(--v-gold); color: var(--v-on-gold);
+}
+.apps-builds { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.apps-download {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  min-height: 48px; padding: 0.7rem 1rem; border-radius: 10px; text-decoration: none;
+  background: var(--v-gold); color: var(--v-on-gold); font-weight: 700;
+}
+.apps-download:hover { filter: brightness(1.08); }
+.apps-download:focus-visible { outline: 3px solid var(--v-ink); outline-offset: 3px; }
+.apps-download-size { font-family: var(--v-mono); font-size: 0.82rem; font-weight: 500; white-space: nowrap; }
+.apps-hint { margin: 0.5rem 0 0; color: var(--v-ink-muted); font-size: 0.9rem; line-height: 1.5; }
+.apps-digest { margin-top: 0.5rem; font-size: 0.82rem; color: var(--v-ink-muted); }
+.apps-digest summary { cursor: pointer; }
+.apps-digest code {
+  display: block; margin-top: 0.4rem; padding: 0.5rem; border-radius: 6px;
+  background: var(--v-bg-void); color: var(--v-ink); font-family: var(--v-mono);
+  overflow-wrap: anywhere; user-select: all;
+}
+.apps-note { max-width: 78ch; margin: 2rem 0 0; color: var(--v-ink-muted); line-height: 1.6; }

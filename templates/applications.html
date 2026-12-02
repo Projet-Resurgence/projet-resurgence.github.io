@@ -1,0 +1,75 @@
+{% extends "_vitrine_base.html" %}
+
+{% block head_extra %}
+ <link rel="stylesheet" href="/styles/applications.css?v=1.0.0">
+{% endblock %}
+
+{% block content %}
+<div class="apps-page v-shell">
+ <header class="apps-hero">
+  <p class="apps-kicker">Applications</p>
+  <h1>Résurgence sur votre appareil</h1>
+  <p class="apps-lede">Une application pour l'ordinateur, une pour Android. Même compte, mêmes données que le
+   site : rien n'est à refaire.{% if apps and apps.version %} Version {{ apps.version }}.{% endif %}</p>
+ </header>
+
+ {% if not apps %}
+ <p class="apps-unavailable" role="status">La liste des applications est momentanément indisponible.
+  Réessayez dans quelques minutes ; le site, lui, fonctionne normalement.</p>
+ {% else %}
+ <p class="apps-detected" id="apps-detected" hidden></p>
+ <div class="apps-grid">
+  {% for platform in apps.platforms %}
+  <section class="apps-card" id="{{ platform.key }}" data-platform="{{ platform.key }}" aria-labelledby="apps-{{ platform.key }}">
+   <h2 id="apps-{{ platform.key }}">{{ platform.label }}
+    <span class="apps-badge" hidden>Recommandé pour cet appareil</span></h2>
+   <ul class="apps-builds">
+    {% for build in platform.builds %}
+    <li>
+     <a class="apps-download" href="{{ build.url }}" download>
+      <span class="apps-download-label">Télécharger{% if platform.builds|length > 1 %} — {{ build.label }}{% endif %}</span>
+      {% if build.size %}<span class="apps-download-size">{{ build.size }}</span>{% endif %}
+     </a>
+     {% if build.hint %}<p class="apps-hint">{{ build.hint }}</p>{% endif %}
+     {% if build.sha256 %}
+     <details class="apps-digest"><summary>Empreinte SHA-256</summary><code>{{ build.sha256 }}</code></details>
+     {% endif %}
+    </li>
+    {% endfor %}
+   </ul>
+  </section>
+  {% endfor %}
+ </div>
+ <p class="apps-note">Sur ordinateur, vous pouvez aussi récupérer l'application Android pour l'installer sur votre
+  téléphone : chaque téléchargement ci-dessus reste disponible quel que soit l'appareil utilisé. Aucun
+  téléchargement ne démarre sans un clic de votre part. iPhone et iPad : pas d'application, le site s'y utilise
+  dans le navigateur.</p>
+ {% endif %}
+</div>
+{% if apps %}
+<script>
+ // Indication seulement : met en avant la carte de la plateforme détectée.
+ // Ne masque rien, ne télécharge rien, n'enregistre rien.
+ (function () {
+  var ua = navigator.userAgent || '';
+  var raw = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '').toLowerCase();
+  var platform = /android/i.test(ua) ? 'android'
+   : (/iphone|ipad|ipod/i.test(ua) || (raw === 'macintel' && navigator.maxTouchPoints > 1)) ? 'ios'
+   : /cros/i.test(ua) ? null
+   : (raw.indexOf('win') === 0 || /windows/i.test(ua)) ? 'windows'
+   : (raw.indexOf('mac') === 0 || /mac os x|macintosh/i.test(ua)) ? 'macos'
+   : (raw.indexOf('linux') !== -1 || /linux|x11/i.test(ua)) ? 'linux' : null;
+  var card = platform && document.querySelector('.apps-card[data-platform="' + platform + '"]');
+  var note = document.getElementById('apps-detected');
+  if (card) {
+   card.classList.add('is-recommended');
+   card.querySelector('.apps-badge').hidden = false;
+   card.parentNode.insertBefore(card, card.parentNode.firstChild);
+  } else if (note && platform === 'ios') {
+   note.textContent = 'Aucune application pour iPhone ou iPad : le site s’utilise dans le navigateur. Les applications ci-dessous sont destinées à d’autres appareils.';
+   note.hidden = false;
+  }
+ })();
+</script>
+{% endif %}
+{% endblock %}
