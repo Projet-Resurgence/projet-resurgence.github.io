@@ -73,10 +73,10 @@ export async function startGiveawayNotice(options) {
   (win.prizes || []).forEach((label) => prizes.append(el('span', 'sig-reward is-giveaway', label)));
   const how = el('p', 'adv-pop-msg',
     win.delivery === 'contacted'
-      ? `L'administration vous a écrit sur Discord.${win.respond_by ? ` Répondez avant le ${fmt.format(new Date(win.respond_by))}.` : ''}`
-      : `L'administration va vous contacter en message privé sur Discord. Vous aurez ${win.response_days || 14} jours pour répondre.`);
+      ? `L'équipe du Projet Résurgence vous a écrit en message privé sur Discord.${win.respond_by ? ` Répondez avant le ${fmt.format(new Date(win.respond_by))}.` : ''}`
+      : `L'équipe du Projet Résurgence va vous écrire en message privé sur Discord, sur votre compte lié. Vous aurez ${win.response_days || 14} jours pour répondre.`);
   const safety = el('p', 'adv-pop-lead',
-    'Votre gain vous sera remis par un membre de l\'administration, jamais par un lien reçu d\'un inconnu.');
+    'Votre gain vous sera remis par un membre de l\'équipe, qui ne vous demandera jamais de mot de passe ni de paiement — jamais par un lien reçu d\'un inconnu.');
   const actions = el('div', 'adv-pop-actions');
   const link = el('a', 'adv-pop-btn is-primary', 'Voir le giveaway');
   link.href = options.giveawayUrl(win.key);

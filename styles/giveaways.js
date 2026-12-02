@@ -8,7 +8,7 @@ document.querySelectorAll('time[data-local]').forEach((t) => {
   if (!Number.isNaN(d.getTime())) t.textContent = fmt.format(d);
 });
 
-const DELIVERY = { pending: 'vous serez contacté par l\'administration', contacted: 'l\'administration vous a contacté',
+const DELIVERY = { pending: 'l\'équipe va vous écrire en message privé Discord', contacted: 'l\'équipe vous a contacté',
   delivered: 'gain remis' };
 
 async function main() {
