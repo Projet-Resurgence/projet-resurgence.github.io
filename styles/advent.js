@@ -24,7 +24,7 @@ const fmtDate = new Intl.DateTimeFormat('fr-FR', {
 function stateLabel(s) {
   return {
     locked: 'Brouillé', open: 'À capter', catch_up: 'À rattraper', claimed: 'Capté',
-    missed: 'Perdu', closed: 'Terminé',
+    missed: 'Expirée', closed: 'Terminé',
   }[s] || 'Capté';
 }
 
@@ -140,7 +140,7 @@ function renderCompletion() {
   box.hidden = false;
   box.replaceChildren(
     el('strong', null, `Captez les ${total} transmissions`),
-    ` (rattrapages compris) : ${names}.`,
+    ` (chacune dans son délai) : ${names}.`,
     signedIn && state.claimed_count !== null && state.claimed_count !== undefined
       ? el('span', 'sig-complete-count', ` ${state.claimed_count} / ${total}`) : '',
   );
@@ -187,7 +187,9 @@ function openSlot(position) {
       msg.textContent = slot.was_catch_up ? 'Transmission captée (en rattrapage).' : 'Transmission captée.';
     } else if (slot.state === 'missed' || slot.state === 'closed') {
       claimBtn.hidden = true;
-      msg.textContent = 'Cette transmission ne peut plus être captée.';
+      msg.textContent = slot.state === 'missed' && slot.expired_at
+        ? `Cette transmission a expiré ${fmtDate.format(new Date(slot.expired_at))} : elle reste lisible, mais ne se capte plus.`
+        : 'Cette transmission ne peut plus être captée.';
     } else if (!signedIn) {
       claimBtn.hidden = false;
       claimBtn.textContent = 'Se connecter pour capter';
@@ -197,6 +199,8 @@ function openSlot(position) {
       claimBtn.disabled = false;
       claimBtn.textContent = slot.state === 'catch_up' ? 'Rattraper la transmission' : 'Capter la transmission';
       claimBtn.onclick = () => claimSlot(position, claimBtn, msg);
+      // La borne est exclue : on l'annonce telle que le serveur l'applique.
+      if (slot.claimable_until) msg.textContent = `À capter avant ${fmtDate.format(new Date(slot.claimable_until))}.`;
     }
   }
   if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');

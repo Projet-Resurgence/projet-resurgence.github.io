@@ -56,14 +56,16 @@
             {% if slot.state == 'locked' %}aria-disabled="true"{% endif %}>
      <span class="sig-slot-num">{{ '%02d' % slot.position }}</span>
      <span class="sig-slot-freq">{{ slot.frequency or "— MHz" }}</span>
-     <span class="sig-slot-state">{% if slot.state == 'locked' %}Brouillé{% else %}Capté{% endif %}</span>
+     <span class="sig-slot-state">{% if slot.state == 'locked' %}Brouillé{% elif slot.state == 'missed' %}Expirée{% elif slot.state == 'closed' %}Terminé{% else %}À capter{% endif %}</span>
      {% if slot.teaser %}<span class="sig-slot-teaser">{{ slot.teaser }}</span>{% endif %}
     </button>
    </li>
    {% endfor %}{% endif %}
   </ol>
   <p class="sig-muted sig-note">
-   Une case ouverte reste récupérable jusqu'au 31 décembre. Une seule fois par joueur et par case.
+   {# La règle du rattrapage vient de l'événement (PR_API), jamais d'une date écrite ici. #}
+   <span data-catch-up-rule>{% set policy = (event and event.catch_up) or {} %}{% if policy.mode == 'window' %}{% if policy.days == 1 %}Chaque transmission ne se capte que le jour même.{% else %}Chaque transmission reste captable {{ policy.days }} jours, jour d'ouverture compris : celle du 1er se ferme le {{ policy.days + 1 }} à 00 h 00 (heure de Paris). Passé ce délai elle reste lisible, mais ne se capte plus.{% endif %}{% elif policy.mode == 'until' %}Une transmission ouverte reste captable jusqu'à la fin du rattrapage de l'événement.{% elif policy.mode == 'unlimited' %}Une transmission ouverte reste captable tant que l'événement est en cours.{% else %}Chaque transmission ne se capte que le jour même.{% endif %}</span>
+   Une seule fois par joueur et par case.
   </p>
   <p class="sig-complete" data-completion hidden></p>
  </section>
