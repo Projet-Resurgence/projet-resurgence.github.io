@@ -7,6 +7,7 @@
   ('ce-qu-on-collecte-et-pourquoi', "Ce qu'on collecte, et pourquoi"),
   ('combien-de-temps', 'Combien de temps'),
   ('a-qui-les-donnees-sont-transmises', 'À qui les données sont transmises'),
+  ('mesure-de-frequentation', 'Mesure de fréquentation'),
   ('cookies', 'Cookies'),
   ('vos-droits', 'Vos droits'),
   ('mineurs', 'Mineurs'),
@@ -66,6 +67,31 @@
     <dt>{{ p.name }} — {{ p.role }}</dt><dd>{{ p.note }}</dd>
     {% endfor %}
   </dl>
+</section>
+
+<section id="mesure-de-frequentation">
+  <h2>Mesure de fréquentation</h2>
+  <p>
+    La fréquentation est mesurée à partir de ce que nos serveurs reçoivent
+    déjà, sans rien déposer ni lire dans votre navigateur. Une fois par heure,
+    les requêtes sont <strong>comptées</strong> par site, par rubrique, par
+    type de réponse et par type d'appareil (ordinateur, mobile ou robot). Il
+    ne reste que ces compteurs : ni adresse IP, ni identifiant, ni navigateur
+    précis, ni page de provenance.
+  </p>
+  <p>
+    Ces compteurs ne permettent pas de reconnaître un visiteur, de compter des
+    visiteurs uniques ni de reconstituer une visite : rien n'y relie deux
+    requêtes entre elles. Ils sont conservés 400 jours, le temps de comparer
+    une année à la précédente, puis effacés. Seule la direction du projet les
+    consulte.
+  </p>
+  <p>
+    Ils sont calculés à partir des journaux techniques des serveurs, qui
+    contiennent l'adresse IP, la page demandée et le navigateur, et qui servent
+    à la sécurité et au diagnostic des pannes. Ces journaux ne sont transmis à
+    aucun tiers.
+  </p>
 </section>
 
 <section id="cookies">
