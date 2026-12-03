@@ -616,6 +616,9 @@ def page_forum_rp():
 # Elles sont donc rendues depuis le dépôt, côté serveur, sans appel réseau.
 
 LEGAL_UPDATED = "7 septembre 2026"
+#: La politique de confidentialité a sa propre date : y ajouter une section ne
+#: met pas à jour les CGU ni les mentions légales.
+PRIVACY_UPDATED = "3 décembre 2026"
 
 # `_vitrine_base.html` construit le <title>, les balises Open Graph, la
 # canonique et le JSON-LD à partir de `page` et `slug`. Les pages éditoriales
@@ -674,7 +677,7 @@ def page_confidentialite():
         page=_LEGAL_PAGES["confidentialite"],
         slug="confidentialite",
         legal_title="Politique de confidentialité",
-        legal_updated=LEGAL_UPDATED,
+        legal_updated=PRIVACY_UPDATED,
         retentions=rows(),
         processors=PROCESSORS,
         public_url=PUBLIC_URL,
