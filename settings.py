@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 SECRET_KEY = os.getenv("RESURGENCE_WEB_SECRET_KEY", os.urandom(32).hex())
 
-# ── Centralized WebAuth SSO (same pattern as WebCalculator / military catalog) ──
+# ── Centralized WebAuth SSO (same pattern as the Game Dashboard) ──
 WEBAUTH_URL = os.getenv("RESURGENCE_WEB_WEBAUTH_URL", "http://webauth:5002").rstrip("/")
 WEBAUTH_PUBLIC_URL = os.getenv(
     "RESURGENCE_WEB_WEBAUTH_PUBLIC_URL", "https://auth.projet-resurgence.fr"

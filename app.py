@@ -4,7 +4,7 @@ The site itself is still plain static HTML/CSS/JS; this app serves those files
 with the exact cache headers the old nginx image applied, and adds the two
 things a static file server cannot do:
 
-  * WebAuth SSO login (same flow as calc./catalog./play.), so the header shows
+  * WebAuth SSO login (same flow as play.), so the header shows
     who you are across every subdomain, and
   * the game-calendar API used by /calendrier — public reads for everyone,
     plus the admin writes that let a pure administrator edit the game calendar

@@ -1,6 +1,6 @@
 // Header Web Component for Projet Résurgence
 // Thin wrapper around the shared <pr-site-header> (components/site-header.js),
-// the same header used by play./tech./calc./catalog. This component only owns
+// the same header used by play. and DevHub. This component only owns
 // what is specific to the vitrine site: the page nav links, smooth-scroll for
 // in-page anchors, and the legacy theme events other scripts on this site
 // listen to.
