@@ -53,22 +53,27 @@ class AuthorityUnavailable(Exception):
 def load_current_account(user: dict):
     """Transport seul : le compte tel que WebAuth le reconstruit maintenant.
 
-    Rend None quand le compte n'existe plus ou est désactivé (404) ; lève
+    Rend None quand le compte n'existe plus ou est désactivé (404), ou quand la
+    session date d'avant le dernier changement de ses identifiants — WebAuth
+    le juge sur l'`iat` du jeton (401 `session_revoked`) ; lève
     AuthorityUnavailable pour tout le reste, que la décision refuse aussi.
     """
     account_id = str(user.get("account_id") or "")
     discord_id = str(user.get("discord_id") or "")
+    params = None
     if account_id.isdigit():
         path = f"/api/accounts/{account_id}"
+        if isinstance(user.get("iat"), (int, float)):
+            params = {"issued_at": int(user["iat"])}
     elif discord_id.isdigit():
         path = f"/api/accounts/discord/{discord_id}"
     else:
         return None
     try:
-        response = requests.get(f"{WEBAUTH_URL}{path}", timeout=5)
+        response = requests.get(f"{WEBAUTH_URL}{path}", params=params, timeout=5)
     except requests.RequestException as exc:
         raise AuthorityUnavailable(str(exc)) from exc
-    if response.status_code == 404:
+    if response.status_code in (401, 404):
         return None
     try:
         payload = response.json()
