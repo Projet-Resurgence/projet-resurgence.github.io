@@ -96,7 +96,7 @@
 	/* === TYPOGRAPHY ===
 	   --font-family-base/-heading bridge onto pr-design-system's shared
 	   --font-body/--font-display (same Inter/Rajdhani stack as
-	   TechPanel/Game-Dashboard) so headings read the same everywhere.
+	   Game-Dashboard) so headings read the same everywhere.
 	   --font-family-title (PressGothic) stays local to this site's
 	   branding — reserved for .hero-title only, never for card/section
 	   headings, where it was previously misapplied and rendered as an

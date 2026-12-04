@@ -1,6 +1,6 @@
 // WebAuth SSO client for the vitrine site.
 //
-// Same flow as calc./catalog./play.: the token comes back either in ?token=
+// Same flow as play.: the token comes back either in ?token=
 // (fresh login through auth.projet-resurgence.fr) or from the httpOnly
 // pr_sso_token cookie set on .projet-resurgence.fr by another subdomain, which
 // /api/auth/sso/bootstrap exchanges for a site token.

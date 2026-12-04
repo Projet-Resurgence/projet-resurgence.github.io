@@ -139,7 +139,7 @@ resurgence-web/
 
 The pages are still plain HTML; `app.py` only adds what a file server cannot do.
 
-**WebAuth SSO** — same flow as calc./catalog./play.:
+**WebAuth SSO** — same flow as play.:
 
 | Route | Method | Purpose |
 |---|---|---|
