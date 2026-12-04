@@ -55,8 +55,10 @@ app.register_blueprint(content_bp)
 app.register_blueprint(loyalty_bp)
 app.register_blueprint(link_preview_bp)
 from applications import applications_bp  # noqa: E402
+from onboarding import onboarding_bp  # noqa: E402
 
 app.register_blueprint(applications_bp)
+app.register_blueprint(onboarding_bp)
 
 ENGAGEMENT_ENVIRONMENT = os.getenv("RESURGENCE_WEB_ENGAGEMENT_ENVIRONMENT", "")
 ENGAGEMENT_SITE = "vitrine"
@@ -69,6 +71,7 @@ _PRIVATE_FILES = {
     "content_api.py",
     "content_markdown.py",
     "loyalty_api.py",
+    "onboarding.py",
     "link_preview.py",
     "bot_commands.py",
     "pr_api_service_auth.py",

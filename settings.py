@@ -40,6 +40,11 @@ PR_API_PUBLIC_URL = os.getenv(
 MAP_PUBLIC_URL = os.getenv(
     "RESURGENCE_WEB_MAP_PUBLIC_URL", "https://map.projet-resurgence.fr"
 ).rstrip("/")
+# Le tableau de bord, où se remplit la fiche de pays et où se joue un pays
+# accepté : le parcours d'entrée en jeu du guide y renvoie (site#12).
+DASHBOARD_PUBLIC_URL = os.getenv(
+    "RESURGENCE_WEB_DASHBOARD_PUBLIC_URL", "https://play.projet-resurgence.fr"
+).rstrip("/")
 PR_API_CLIENT_ID = os.getenv("RESURGENCE_WEB_PR_API_CLIENT_ID", "resurgence-web")
 PR_API_CLIENT_SECRET = os.getenv("RESURGENCE_WEB_PR_API_CLIENT_SECRET", "")
 

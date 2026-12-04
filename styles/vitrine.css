@@ -770,6 +770,39 @@ body.v-page {
 .v-sidecard dt { font: 400 11.5px var(--v-body); color: var(--v-ink-faint); }
 .v-sidecard dd { margin: 0; font: 500 11.5px var(--v-mono); color: var(--v-ink-soft); }
 
+/* Où en est le visiteur connecté (site#12) : lu sur le serveur à chaque
+   visite, jamais retenu par le navigateur. */
+.v-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 28px;
+  align-items: center;
+  padding: 18px 20px;
+  border: 1px solid var(--v-gold-line);
+  border-left: 2px solid var(--v-gold);
+  background: var(--v-gold-veil);
+  scroll-margin-top: 96px;
+}
+.v-progress__label { grid-column: 1 / -1; font: 600 11px var(--v-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--v-gold); }
+.v-progress__title { margin: 0 0 6px; font: 600 19px var(--v-title); color: var(--v-ink); }
+.v-progress__text { margin: 0; max-width: 72ch; font: 400 14px/1.65 var(--v-body); color: var(--v-ink-muted); }
+.v-progress__note {
+  margin: 12px 0 0; padding: 10px 12px; max-width: 72ch;
+  border-left: 2px solid var(--v-line-strong);
+  font: 400 13.5px/1.6 var(--v-body); color: var(--v-ink-soft);
+  overflow-wrap: anywhere;
+}
+.v-progress__note b { display: block; margin-bottom: 2px; font: 600 10.5px var(--v-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--v-ink-faint); }
+.v-progress__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.v-progress[data-step="error"] { border-color: var(--v-red-line); border-left-color: var(--v-red-strong); background: var(--v-red-wash); }
+.v-progress[data-step="error"] .v-progress__label { color: var(--v-red); }
+.v-progress[data-step="loading"] .v-progress__actions { visibility: hidden; }
+@media (max-width: 720px) {
+  .v-progress { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .v-progress__actions { justify-content: flex-start; }
+  .v-progress__actions > * { flex: 1 1 100%; text-align: center; }
+}
+
 /* ── Univers (2d) ─────────────────────────────────────────────────────── */
 
 .v-chronicle { position: relative; min-height: 420px; overflow: hidden; background: var(--v-bg-panel); }
