@@ -61,7 +61,7 @@
  <link rel="preload" href="./images/europe-map.png" as="image">
 
  <link rel="stylesheet" href="./styles/main.css?v=2.8.2">
- <link rel="stylesheet" href="./styles/vitrine.css?v=1.12.0">
+ <link rel="stylesheet" href="./styles/vitrine.css?v=1.14.0">
  <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
  <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
  <link rel="shortcut icon" href="/favicon/favicon.ico" />
@@ -102,10 +102,28 @@
  l'ordre ; chacune se termine par une action concrète sur le Discord.</p>
  </section>
 
+ <!-- Votre progression : l'étape réelle du compte connecté, relue sur le
+      serveur (fiche, décision, pays) par /api/me/onboarding. Sans JavaScript
+      ou sans connexion, ce texte par défaut reste vrai pour tout le monde. -->
+ <section class="v-shell" style="padding-top:8px;padding-bottom:8px">
+ <div class="v-progress" id="progression" data-step="anonymous" aria-live="polite">
+ <span class="v-progress__label">Votre progression</span>
+ <div>
+ <p class="v-progress__title" id="progress-title">Reprenez là où vous en étiez</p>
+ <p class="v-progress__text" id="progress-text">Connectez-vous : le site retrouve votre fiche de pays,
+ la décision du staff ou votre pays, sur n'importe quel appareil.</p>
+ <p class="v-progress__note" id="progress-note" hidden></p>
+ </div>
+ <div class="v-progress__actions" id="progress-actions">
+ <a class="v-btn" id="progress-cta" href="/connexion?next=%2Fguide%23progression">Se connecter</a>
+ </div>
+ </div>
+ </section>
+
  <section class="v-shell" style="padding-top:24px;padding-bottom:64px">
  <div class="v-steps">
 
- <div class="v-steps__marker is-done"><i>1</i><b></b></div>
+ <div class="v-steps__marker is-current"><i>1</i><b></b></div>
  <div class="v-steps__body">
  <h3>Rejoindre et lire l'essentiel</h3>
  <p>Entrez sur le Discord, acceptez le règlement, et lisez le chapitre Roleplay —
@@ -119,7 +137,7 @@
  </div>
  </div>
 
- <div class="v-steps__marker is-current"><i>2</i><b></b></div>
+ <div class="v-steps__marker"><i>2</i><b></b></div>
  <div class="v-steps__body">
  <h3>Choisir un territoire</h3>
  <p>Ouvrez la carte, repérez une région libre. Sa population et ses ressources
@@ -227,6 +245,7 @@
  <script src="/env.js?v=3"></script>
  <script type="module" src="./components/components.js?v=4.3.5"></script>
  <script src="./styles/main.js?v=1.4.1" defer></script>
+ <script type="module" src="./styles/guide-progress.js?v=1.0.0"></script>
 </body>
 
 </html>

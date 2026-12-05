@@ -55,8 +55,10 @@ app.register_blueprint(content_bp)
 app.register_blueprint(loyalty_bp)
 app.register_blueprint(link_preview_bp)
 from applications import applications_bp  # noqa: E402
+from onboarding import onboarding_bp  # noqa: E402
 
 app.register_blueprint(applications_bp)
+app.register_blueprint(onboarding_bp)
 
 ENGAGEMENT_ENVIRONMENT = os.getenv("RESURGENCE_WEB_ENGAGEMENT_ENVIRONMENT", "")
 ENGAGEMENT_SITE = "vitrine"
@@ -69,6 +71,7 @@ _PRIVATE_FILES = {
     "content_api.py",
     "content_markdown.py",
     "loyalty_api.py",
+    "onboarding.py",
     "link_preview.py",
     "bot_commands.py",
     "pr_api_service_auth.py",
@@ -429,7 +432,12 @@ def force_advance_game_date():
 
 
 def _is_private(rel_path: str) -> bool:
-    return rel_path in _PRIVATE_FILES or rel_path.startswith(_PRIVATE_DIRS)
+    # Every Python source, not only the ones listed: applications.py,
+    # legal_identity.py and data_retention.py were added after the list and
+    # were served as text/x-python until 2026-12-05.
+    return (rel_path in _PRIVATE_FILES
+            or rel_path.startswith(_PRIVATE_DIRS)
+            or rel_path.lower().endswith((".py", ".pyc")))
 
 
 def _send(rel_path: str):
