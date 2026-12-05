@@ -432,7 +432,12 @@ def force_advance_game_date():
 
 
 def _is_private(rel_path: str) -> bool:
-    return rel_path in _PRIVATE_FILES or rel_path.startswith(_PRIVATE_DIRS)
+    # Every Python source, not only the ones listed: applications.py,
+    # legal_identity.py and data_retention.py were added after the list and
+    # were served as text/x-python until 2026-12-05.
+    return (rel_path in _PRIVATE_FILES
+            or rel_path.startswith(_PRIVATE_DIRS)
+            or rel_path.lower().endswith((".py", ".pyc")))
 
 
 def _send(rel_path: str):
