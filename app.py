@@ -96,6 +96,7 @@ _PRIVATE_DIRS = (
     "test-scripts/",
     "test-results/",
     "__pycache__/",
+    "docs/",
 )
 
 
@@ -432,12 +433,14 @@ def force_advance_game_date():
 
 
 def _is_private(rel_path: str) -> bool:
-    # Every Python source, not only the ones listed: applications.py,
-    # legal_identity.py and data_retention.py were added after the list and
-    # were served as text/x-python until 2026-12-05.
+    # Every Python source and every Markdown note, not only the ones listed:
+    # applications.py, legal_identity.py and data_retention.py were added after
+    # the list and were served as text/x-python until 2026-12-05, and so were
+    # AGENTS.md and docs/agent-reference.md. The site publishes no Markdown:
+    # editorial content lives in PR_API and is rendered by content_markdown.py.
     return (rel_path in _PRIVATE_FILES
             or rel_path.startswith(_PRIVATE_DIRS)
-            or rel_path.lower().endswith((".py", ".pyc")))
+            or rel_path.lower().endswith((".py", ".pyc", ".md")))
 
 
 def _send(rel_path: str):
@@ -745,8 +748,13 @@ def site_file(filename):
         return not_found(None)
     candidate = (BASE_DIR / filename).resolve()
     try:
-        candidate.relative_to(BASE_DIR)
+        normalised = candidate.relative_to(BASE_DIR).as_posix()
     except ValueError:
+        return not_found(None)
+    # The list holds normalised paths; the URL does not have to be one.
+    # `/./CLAUDE.md` or `/rules/./x.md` reach this handler verbatim through
+    # gunicorn and used to slip past the comparison above.
+    if _is_private(normalised):
         return not_found(None)
 
     target = _pretty_target(filename)
