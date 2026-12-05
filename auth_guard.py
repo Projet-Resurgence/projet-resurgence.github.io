@@ -41,6 +41,25 @@ def require_auth(f):
         if not payload:
             return jsonify({"success": False, "error": "Invalid or expired token"}), 401
         request.user = payload
+        if request.method not in ("GET", "HEAD", "OPTIONS"):
+            # Une écriture se décide sur une session encore ouverte : le jeton
+            # vit 24 h, une réinitialisation du mot de passe le ferme. Les
+            # lectures ne coûtent aucun appel.
+            try:
+                account = load_current_account(payload)
+            except AuthorityUnavailable:
+                return jsonify({
+                    "success": False,
+                    "error": "authority_unavailable",
+                    "message": "Votre session n'a pas pu être vérifiée. Réessayez.",
+                }), 503
+            if account is None:
+                return jsonify({
+                    "success": False,
+                    "error": "session_revoked",
+                    "message": "Votre session a été fermée. Reconnectez-vous.",
+                }), 401
+            request.current_account = account
         return f(*args, **kwargs)
 
     return decorated
@@ -99,7 +118,7 @@ def require_admin(f):
         if not request.user.get("is_admin"):
             return jsonify({"success": False, "error": "Admin access required"}), 403
         try:
-            account = load_current_account(request.user)
+            account = getattr(request, "current_account", None) or load_current_account(request.user)
         except AuthorityUnavailable:
             return jsonify({
                 "success": False,
