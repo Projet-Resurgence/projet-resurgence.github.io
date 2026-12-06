@@ -162,6 +162,16 @@ async function claim(slot) {
       state.queue = state.queue.filter((s) => s.position !== slot.position);
       remember([slot.position]);
       showOpened(slot, res.data.granted, res.data.already_claimed);
+      for (const action of res.data.actions || []) {
+        // Only same-origin relative links from the authenticated relay.
+        if (typeof action.href !== 'string' || !action.href.startsWith('/') || action.href.startsWith('//')) continue;
+        const link = document.createElement('a');
+        link.className = 'adv-pop-btn is-primary';
+        link.textContent = action.label;
+        link.href = action.href;
+        q('[data-actions]').appendChild(link);
+      }
+      window.dispatchEvent(new CustomEvent('loyalty:claimed'));
     } else {
       msg.textContent = (res && (res.error || res.message)) || 'La transmission a échoué. Réessayez depuis le calendrier.';
       q('[data-actions]').replaceChildren(calendarLink(true), button('Fermer', 'is-ghost', later));
