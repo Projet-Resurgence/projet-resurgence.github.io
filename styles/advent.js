@@ -301,11 +301,19 @@ async function claimDaily() {
   if (busy) return;
   busy = true;
   const btn = $('[data-daily-claim]');
+  const hadFocus = document.activeElement === btn;
   btn.disabled = true;
   try {
     const res = await apiFetch('/api/loyalty/daily/claim', { method: 'POST' });
     if (!res || !res.success) $('[data-daily-text]').textContent = (res && res.error) || 'Échec. Réessayez plus tard.';
     await refresh();
+    // Le bouton désactivé perd le focus : il passe au message (annoncé, aria-live),
+    // sinon le clavier repartirait du haut de la page.
+    if (hadFocus && btn.disabled) {
+      const text = $('[data-daily-text]');
+      text.tabIndex = -1;
+      text.focus();
+    }
   } finally {
     busy = false;
   }

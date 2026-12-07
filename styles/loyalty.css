@@ -64,6 +64,12 @@
 .sig-btn:hover:not(:disabled), .sig-login:hover { box-shadow: 0 0 0 4px var(--v-gold-veil); }
 .sig-btn:focus-visible, .sig-login:focus-visible, .sig-slot-btn:focus-visible { outline: 2px solid var(--sig-amber); outline-offset: 3px; }
 .sig-btn:disabled { opacity: .55; cursor: default; }
+/* Thème clair : l'or s'assombrit (#8a6d1f) ; le texte sombre n'y fait que
+   3,8:1. Texte blanc : 4,9:1 (AUD-06, WCAG AA). */
+[data-theme='light'] .sig-btn:not(.sig-btn-ghost), [data-theme='light'] .sig-login,
+[data-theme='light'] .is-max .sig-mult-step.is-reached,
+[data-theme='light'] .sig-slot.is-open .sig-slot-state,
+[data-theme='light'] .sig-slot.is-catch_up .sig-slot-state { color: #fff; }
 .sig-btn-ghost { background: transparent; color: var(--v-ink); border-color: var(--v-line-strong); }
 .sig-btn-small { padding: 0.35rem 0.9rem; font-size: 0.82rem; }
 .sig-login { justify-self: start; }
