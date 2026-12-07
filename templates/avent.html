@@ -1,7 +1,7 @@
 {% extends "_vitrine_base.html" %}
 
 {% block head_extra %}
- <link rel="stylesheet" href="/styles/loyalty.css?v=1.3.0">
+ <link rel="stylesheet" href="/styles/loyalty.css?v=1.4.0">
 {% endblock %}
 
 {% block content %}
@@ -40,11 +40,29 @@
  </header>
 
  <section class="sig-supply v-shell" data-daily hidden aria-labelledby="sig-supply-title">
-  <div>
-   <h2 id="sig-supply-title" class="sig-h2">Ravitaillement du jour</h2>
-   <p class="sig-muted" data-daily-text>Une caisse de ravitaillement attend à la station.</p>
+  <div class="sig-supply-head">
+   <div>
+    <h2 id="sig-supply-title" class="sig-h2">Ravitaillement du jour</h2>
+    <p class="sig-muted" data-daily-text aria-live="polite">Une caisse de ravitaillement attend à la station.</p>
+   </div>
+   <button type="button" class="sig-btn" data-daily-claim>Récupérer</button>
   </div>
-  <button type="button" class="sig-btn" data-daily-claim>Récupérer</button>
+  <div class="sig-supply-body" data-daily-progress hidden>
+   <div class="sig-supply-mult" data-daily-mult-box>
+    <p class="sig-supply-stats">
+     <span>Série <strong data-daily-streak>0</strong></span>
+     <span>Multiplicateur <strong data-daily-mult>×1,0</strong></span>
+    </p>
+    <ol class="sig-mult-steps" data-daily-steps aria-label="Paliers du multiplicateur de série"></ol>
+    <p class="sig-supply-line" data-daily-tier></p>
+    <p class="sig-supply-line sig-muted" data-daily-next></p>
+   </div>
+   <div class="sig-supply-bonus">
+    <p class="sig-supply-stats"><span>Bonus de série <strong data-daily-bonus-amount></strong></span></p>
+    <ol class="sig-bonus-days" data-daily-week></ol>
+    <p class="sig-supply-line sig-muted" data-daily-bonus-text></p>
+   </div>
+  </div>
  </section>
 
  <section class="sig-grid-wrap v-shell" aria-labelledby="sig-grid-title">
@@ -105,5 +123,5 @@
 {% endblock %}
 
 {% block body_extra %}
- <script type="module" src="/styles/advent.js?v=1.4.0"></script>
+ <script type="module" src="/styles/advent.js?v=1.5.0"></script>
 {% endblock %}

@@ -70,12 +70,50 @@
 
 /* ── Ravitaillement ──────────────────────────────────────────────────────── */
 .sig-supply {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  display: grid; gap: 1rem;
   margin-bottom: 2.5rem; padding-block: 1rem;
   border-top: 1px dashed var(--v-line-strong); border-bottom: 1px dashed var(--v-line-strong);
 }
+.sig-supply-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .sig-supply p { margin: 0; }
 .sig-supply[hidden] { display: none; }
+
+/* Multiplicateur (palier ×0,1 tous les 4 jours) et bonus de série (tous les 7 jours) :
+   deux blocs distincts — le multiplicateur en ambre, le bonus en contour pointillé. */
+.sig-supply-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; }
+.sig-supply-mult, .sig-supply-bonus { display: grid; gap: 0.6rem; align-content: start; padding: 0.9rem 1rem; border-radius: 12px; }
+.sig-supply-mult { background: var(--sig-static), var(--v-bg-panel); border: 1px solid var(--v-line-strong); }
+.sig-supply-mult.is-max { border-color: var(--sig-amber); box-shadow: 0 0 0 1px var(--sig-amber), 0 0 24px var(--sig-amber-glow); }
+.sig-supply-bonus { border: 1px dashed var(--v-gold-line); background: var(--v-gold-wash, transparent); }
+.sig-supply-stats { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; color: var(--v-ink-soft); }
+.sig-supply-stats strong { color: var(--v-ink); font: 700 1.05rem "Archivo", sans-serif; margin-left: 0.25rem; }
+.sig-supply-mult [data-daily-mult] { color: var(--sig-amber); }
+.sig-supply-line { font-size: 0.92rem; line-height: 1.45; }
+
+.sig-mult-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.sig-mult-step {
+  display: grid; gap: 2px; padding: 0.35rem 0.3rem; text-align: center; border-radius: 6px;
+  border: 1px solid var(--v-line-strong); color: var(--v-ink-muted); background: var(--v-bg-void);
+}
+.sig-mult-step-value { font: 700 0.9rem "IBM Plex Mono", ui-monospace, monospace; }
+.sig-mult-step-day { font-size: 0.7rem; }
+.sig-mult-step.is-reached { border-color: var(--v-gold-line); color: var(--v-ink); background: var(--v-gold-veil, var(--v-bg-panel)); }
+.sig-mult-step[aria-current="step"] { border-color: var(--sig-amber); box-shadow: inset 0 0 0 1px var(--sig-amber); }
+.sig-mult-step[aria-current="step"] .sig-mult-step-value { color: var(--sig-amber); }
+.is-max .sig-mult-step.is-reached { background: var(--sig-amber); color: #15110a; border-color: var(--sig-amber); }
+.is-max .sig-mult-step[aria-current="step"] .sig-mult-step-value { color: #15110a; }
+
+.sig-bonus-days { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.sig-bonus-day { width: 22px; height: 22px; border-radius: 50%; border: 1px dashed var(--v-ink-faint); flex: none; }
+.sig-bonus-day.is-done { background: var(--v-ink-soft); border: 1px solid var(--v-ink-soft); }
+.sig-bonus-day.is-today { border: 2px solid var(--sig-amber); }
+.sig-bonus-day.is-bonus { border-radius: 6px; border-style: solid; border-color: var(--sig-amber); }
+.sig-bonus-day.is-bonus.is-done { background: var(--sig-amber); }
+
+@media (max-width: 720px) {
+  .sig-supply-body { grid-template-columns: minmax(0, 1fr); }
+  .sig-mult-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 /* ── Grille des fréquences ───────────────────────────────────────────────── */
 .sig-grid-wrap { margin-bottom: 3rem; }

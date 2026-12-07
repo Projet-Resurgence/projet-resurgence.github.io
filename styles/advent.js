@@ -76,6 +76,9 @@ function renderStatus() {
   }
 }
 
+const fmtMult = (m) => '×' + Number(m).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+
 function renderDaily() {
   const box = $('[data-daily]');
   const d = state.daily;
@@ -83,17 +86,79 @@ function renderDaily() {
   box.hidden = false;
   const btn = $('[data-daily-claim]');
   const text = $('[data-daily-text]');
+  const today = d.reward_today;
   if (d.claimed_today) {
     btn.disabled = true;
     btn.textContent = 'Récupéré';
-    text.textContent = `Série : ${d.streak} jour${d.streak > 1 ? 's' : ''}. Prochain ravitaillement ${fmtDate.format(new Date(d.next_claim_at))}.`;
+    text.textContent = `Série : ${plural(d.streak, 'jour', 'jours')}. Prochain ravitaillement ${fmtDate.format(new Date(d.next_claim_at))}.`;
   } else {
     btn.disabled = false;
-    btn.textContent = `Récupérer +${d.points}`;
-    text.textContent = d.next_bonus_in === 0
-      ? `Bonus de série aujourd'hui : +${d.streak_bonus} ${CURRENCY} en plus.`
-      : `Revenez chaque jour : bonus de +${d.streak_bonus} ${CURRENCY} tous les ${d.streak_days} jours.`;
+    btn.textContent = `Récupérer +${today ? today.points : d.points}`;
+    if (today && d.multiplier != null) {
+      text.textContent = `Aujourd'hui : +${today.base_points} ${CURRENCY} (${fmtMult(today.multiplier)}, série de ${plural(today.streak, 'jour', 'jours')})` +
+        (today.bonus_points ? ` + ${today.bonus_points} de bonus de série.` : '.');
+    } else {
+      text.textContent = d.next_bonus_in === 0
+        ? `Bonus de série aujourd'hui : +${d.streak_bonus} ${CURRENCY} en plus.`
+        : `Revenez chaque jour : bonus de +${d.streak_bonus} ${CURRENCY} tous les ${d.streak_days} jours.`;
+    }
   }
+  renderDailyProgress(d);
+}
+
+/** Multiplicateur et bonus de série : tout vient du serveur (`daily.status`),
+ *  la page n'invente aucun montant. Un PR_API antérieur au multiplicateur
+ *  n'envoie pas ces champs : le bloc reste alors masqué. */
+function renderDailyProgress(d) {
+  const body = $('[data-daily-progress]');
+  if (d.multiplier == null || !d.reward_next) { body.hidden = true; return; }
+  body.hidden = false;
+  const step = d.multiplier_step_days;
+  const maxSteps = Math.round((d.multiplier_max - 1) * 10);
+  const reached = Math.round((d.multiplier - 1) * 10);
+  $('[data-daily-streak]').textContent = plural(d.streak, 'jour', 'jours');
+  $('[data-daily-mult]').textContent = fmtMult(d.multiplier);
+  $('[data-daily-mult-box]').classList.toggle('is-max', d.multiplier_max_reached);
+
+  const steps = $('[data-daily-steps]');
+  steps.replaceChildren(...Array.from({ length: maxSteps + 1 }, (_, i) => {
+    const li = el('li', 'sig-mult-step' + (i <= reached ? ' is-reached' : ''));
+    li.append(el('span', 'sig-mult-step-value', fmtMult(1 + i / 10)),
+              el('span', 'sig-mult-step-day', i === 0 ? 'Jour 1' : `Jour ${i * step}`));
+    if (i === reached) li.setAttribute('aria-current', 'step');
+    return li;
+  }));
+
+  const tier = $('[data-daily-tier]');
+  if (d.multiplier_max_reached) {
+    tier.textContent = `Multiplicateur maximal atteint : ${fmtMult(d.multiplier_max)} sur chaque ravitaillement tant que la série continue.`;
+  } else {
+    const nextMult = fmtMult(d.multiplier + 0.1);
+    tier.textContent = `Prochain palier ${nextMult} dans ${plural(d.next_tier_in, 'ravitaillement', 'ravitaillements')}` +
+      `, maximum ${fmtMult(d.multiplier_max)} au jour ${d.multiplier_max_streak}.`;
+  }
+  const next = d.reward_next;
+  $('[data-daily-next]').textContent = `Demain, si la série continue : +${next.points} ${CURRENCY}` +
+    (next.bonus_points ? ` (dont bonus de série +${next.bonus_points})` : '') + '.';
+
+  // Bonus de série : jours faits dans le cycle en cours, aujourd'hui repéré.
+  const cycle = d.streak_days;
+  const justGot = d.claimed_today && d.streak > 0 && d.streak % cycle === 0;
+  const done = justGot ? cycle : d.bonus_progress;
+  $('[data-daily-bonus-amount]').textContent = `+${d.streak_bonus} ${CURRENCY}`;
+  const week = $('[data-daily-week]');
+  week.setAttribute('aria-label', `Bonus de série : ${done} jour${done > 1 ? 's' : ''} sur ${cycle}`);
+  week.replaceChildren(...Array.from({ length: cycle }, (_, i) => {
+    const li = el('li', 'sig-bonus-day' + (i < done ? ' is-done' : '') +
+      (!d.claimed_today && i === done ? ' is-today' : '') + (i === cycle - 1 ? ' is-bonus' : ''));
+    li.setAttribute('aria-hidden', 'true');
+    return li;
+  }));
+  $('[data-daily-bonus-text]').textContent = justGot
+    ? `Bonus de série obtenu aujourd'hui : +${d.streak_bonus} ${CURRENCY}.`
+    : d.next_bonus_in === 0
+      ? `Le ravitaillement d'aujourd'hui donne le bonus de série.`
+      : `Au ${cycle}e jour de série, +${d.streak_bonus} ${CURRENCY} en plus — encore ${plural(cycle - done, 'jour', 'jours')}.`;
 }
 
 function renderCommunity() {
