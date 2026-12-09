@@ -10,7 +10,7 @@
   <p class="apps-kicker">Applications</p>
   <h1>Résurgence sur votre appareil</h1>
   <p class="apps-lede">Une application pour l'ordinateur, une pour Android. Même compte, mêmes données que le
-   site : rien n'est à refaire.{% if apps and apps.version %} Version {{ apps.version }}.{% endif %}</p>
+   site : rien n'est à refaire.{% if apps and apps.version %} Version {{ apps.version }}.{% elif apps and apps.build %} {{ apps.build }}.{% endif %}</p>
  </header>
 
  {% if not apps %}
