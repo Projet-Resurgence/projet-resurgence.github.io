@@ -57,20 +57,23 @@ MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "ao�
 
 
 def build_label(manifest: dict) -> str:
-    """« Construction de préproduction du 6 décembre 2026 · révision db5c6e3 ».
+    """« Résurgence · Préproduction · construite le 6 décembre 2026 · révision db5c6e3 ».
 
     Pour une construction hors release, dont la version reste « 0.0.0 » à
-    dessein : ce que le manifeste dit d'elle, date et révision source. Chaque
-    champ est validé et omis s'il manque ; rien n'est écrit à sa place."""
-    parts = ["Construction de préproduction"]
+    dessein : ce que le manifeste dit d'elle, canal, date et révision source —
+    la même présentation que dans les applications (Compte › À propos). Chaque
+    champ est validé et omis s'il manque ; sans canal connu, c'est une
+    « construction hors release », pas une préproduction supposée."""
+    channel = {"preprod": "Préproduction", "production": "Production"}.get(manifest.get("channel"))
+    parts = ["Résurgence", channel or "Construction hors release"]
     stamp = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)T\d\d:\d\d:\d\dZ", str(manifest.get("generated_at") or ""))
     if stamp and 1 <= int(stamp[2]) <= 12 and 1 <= int(stamp[3]) <= 31:
         day = int(stamp[3])
-        parts.append(f"du {'1er' if day == 1 else day} {MONTHS[int(stamp[2]) - 1]} {stamp[1]}")
+        parts.append(f"construite le {'1er' if day == 1 else day} {MONTHS[int(stamp[2]) - 1]} {stamp[1]}")
     revision = manifest.get("revision")
     if isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{7,40}", revision):
-        parts.append(f"· révision {revision[:7]}")
-    return " ".join(parts)
+        parts.append(f"révision {revision[:7]}")
+    return " · ".join(parts)
 
 
 def read_manifest() -> dict | None:
