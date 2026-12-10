@@ -76,8 +76,10 @@ PROCESSORS = (
     {
         "name": "Discord",
         "role": "Authentification et salons de jeu",
-        "note": "Votre identifiant Discord est la clé de votre compte. "
-                "Discord applique sa propre politique.",
+        "note": "Votre identifiant Discord est la clé de votre compte. Si vous "
+                "choisissez d'afficher votre photo Discord, et seulement dans ce "
+                "cas, nos serveurs l'y récupèrent et n'en gardent qu'une copie "
+                "réduite. Discord applique sa propre politique.",
     },
     {
         "name": "Cloudflare",

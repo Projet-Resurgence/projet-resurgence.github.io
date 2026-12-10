@@ -95,6 +95,29 @@ RETENTIONS: tuple[Retention, ...] = (
                 "actions à votre pays.",
     ),
     Retention(
+        label="Photo de profil Discord (copie réduite à 128 × 128 pixels)",
+        tables=("loyalty_account_avatars",),
+        days=None,
+        kept_while="Seulement si vous l'avez activée, et tant que vous ne "
+                   "revenez pas à vos initiales",
+        purpose="Vous reconnaître dans la messagerie et sur votre profil de "
+                "joueur. Rien n'est récupéré tant que vous n'activez pas "
+                "« Photo Discord ». Remplacée quand vous l'actualisez, jamais "
+                "archivée ; supprimée dès le retour aux initiales, à la "
+                "déliaison de Discord, à la désactivation ou à l'effacement "
+                "du compte.",
+    ),
+    Retention(
+        label="Réglages d'avatar : photo activée ou non, couleurs et "
+              "typographie de vos initiales, options débloquées",
+        tables=("loyalty_avatar_settings", "loyalty_entitlements"),
+        days=None,
+        kept_while="Tant que le compte existe",
+        purpose="Afficher vos initiales comme vous les avez réglées et "
+                "savoir quelles options de personnalisation votre compte "
+                "peut utiliser. Supprimés à l'effacement du compte.",
+    ),
+    Retention(
         label="Journal des actions de jeu",
         tables=("game_events",),
         days=None,
