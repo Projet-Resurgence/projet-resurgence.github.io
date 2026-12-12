@@ -16,7 +16,7 @@
 // (tests/regression/test_advent_prompt_is_shared.py). Tout ce qui diffère d'un
 // site à l'autre — session, appel d'API, adresse du calendrier, page à éviter —
 // arrive par `startAdventPrompt(options)`, jamais par une modification ici.
-import { el, describeRewards, mediaNodes } from './advent-common.js?v=1.2.0';
+import { el, describeRewards, mediaNodes, isShopUnlock, shopLink, showShopUnlock } from './advent-common.js?v=1.2.1';
 
 const SEEN_KEY = 'pr-advent-prompt-seen';
 
@@ -163,6 +163,7 @@ async function claim(slot) {
       remember([slot.position]);
       showOpened(slot, res.data.granted, res.data.already_claimed);
       for (const action of res.data.actions || []) {
+        if (isShopUnlock(state.key, slot.position) && action.href === '/collection#boutique') continue;
         // Only same-origin relative links from the authenticated relay.
         if (typeof action.href !== 'string' || !action.href.startsWith('/') || action.href.startsWith('//')) continue;
         const link = document.createElement('a');
@@ -170,6 +171,10 @@ async function claim(slot) {
         link.textContent = action.label;
         link.href = action.href;
         q('[data-actions]').appendChild(link);
+      }
+      if (isShopUnlock(state.key, slot.position)) {
+        q('[data-actions]').append(shopLink('Accéder à la boutique', 'adv-pop-btn is-primary'));
+        if (!res.data.already_claimed) showShopUnlock(true);
       }
       window.dispatchEvent(new CustomEvent('loyalty:claimed'));
     } else {

@@ -5,7 +5,7 @@
 // Tout texte venant des données passe par textContent ; seul `body_html`, rendu
 // côté serveur par content_markdown.py (le seul moteur du site), est injecté tel quel.
 import { ready, apiFetch, login } from '../components/auth.js?v=1.0.0';
-import { el, fmtNum, describeRewards as rewardsFor, mediaNodes } from './advent-common.js?v=1.2.0';
+import { el, fmtNum, describeRewards as rewardsFor, mediaNodes, isShopUnlock, shopLink, showShopUnlock } from './advent-common.js?v=1.2.1';
 
 const root = document.querySelector('.sig-page');
 const KEY = root.dataset.eventKey;
@@ -231,6 +231,10 @@ function openSlot(position) {
   const claimBtn = $('[data-dialog-claim]');
   const msg = $('[data-dialog-msg]');
   msg.textContent = '';
+  $('[data-dialog-shop]').replaceChildren();
+  if (signedIn && slot.state === 'claimed' && isShopUnlock(KEY, position)) {
+    $('[data-dialog-shop]').append(shopLink('Accéder à la boutique', 'sig-btn'));
+  }
   $('[data-dialog-media]').replaceChildren();
   $('[data-dialog-rewards]').replaceChildren();
   $('[data-dialog-body]').replaceChildren();
@@ -284,6 +288,10 @@ async function claimSlot(position, btn, msg) {
       $('[data-dialog-rewards]').replaceChildren(describeRewards(null, res.data.granted));
       msg.textContent = res.data.already_claimed ? 'Déjà captée — rien de plus à récupérer.' : 'Transmission captée !';
       btn.hidden = true;
+      if (isShopUnlock(KEY, position)) {
+        $('[data-dialog-shop]').replaceChildren(shopLink('Accéder à la boutique', 'sig-btn'));
+        if (!res.data.already_claimed) showShopUnlock();
+      }
       await refresh();
     } else {
       msg.textContent = (res && (res.error || res.message)) || 'La transmission a échoué. Réessayez.';

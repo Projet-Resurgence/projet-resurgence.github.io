@@ -72,3 +72,37 @@ export function mediaNodes(media) {
   }
   return nodes;
 }
+
+/** UX uniquement : l'autorisation de la destination reste celle du serveur. */
+export function isShopUnlock(key, position) {
+  return key === 'avent-2026' && Number(position) === 12;
+}
+
+export function shopLink(label, cls) {
+  const link = el('a', cls, label);
+  link.href = 'https://play.projet-resurgence.fr/collection#boutique';
+  return link;
+}
+
+/** Confirmation après succès uniquement ; les lots restent dans la fenêtre dessous. */
+export function showShopUnlock(prompt = false) {
+  const dialog = el('dialog', prompt ? 'adv-pop' : 'sig-dialog');
+  dialog.setAttribute('aria-labelledby', 'advent-shop-unlock-title');
+  const title = el('h2', prompt ? 'adv-pop-title' : 'sig-dialog-title', 'Vous avez débloqué la boutique !');
+  title.id = 'advent-shop-unlock-title';
+  const lead = el('p', prompt ? 'adv-pop-lead' : 'sig-dialog-body',
+    'Découvrez les collections de Projet Résurgence, dépensez vos Éclats et personnalisez votre profil et votre messagerie avec des récompenses exclusivement cosmétiques.');
+  const actions = el('div', prompt ? 'adv-pop-actions' : 'sig-dialog-actions');
+  const discover = shopLink('Découvrir la boutique', prompt ? 'adv-pop-btn is-primary' : 'sig-btn');
+  const next = el('button', prompt ? 'adv-pop-btn is-ghost' : 'sig-btn sig-btn-ghost', 'Continuer');
+  next.type = 'button';
+  next.addEventListener('click', () => dialog.close());
+  actions.append(discover, next);
+  dialog.append(title, lead, actions);
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  const host = !prompt && document.querySelector('.sig-page') || document.body;
+  host.append(dialog);
+  dialog.showModal();
+  discover.focus();
+}
