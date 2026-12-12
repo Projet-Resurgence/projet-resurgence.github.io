@@ -4,7 +4,7 @@
 // relais, sa feuille de style, et que la page /avent fait déjà tout.
 import { ready, getUser, apiFetch } from '../components/auth.js?v=1.0.0';
 import { loadEngagement } from '../components/engagement.js';
-import { startAdventPrompt } from './advent-prompt-core.js?v=1.3.0';
+import { startAdventPrompt } from './advent-prompt-core.js?v=1.3.1';
 import { startGiveawayNotice } from './giveaway-notice.js?v=1.0.1';
 
 startAdventPrompt({
