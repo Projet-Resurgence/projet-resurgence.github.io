@@ -78,9 +78,23 @@ export function isShopUnlock(key, position) {
   return key === 'avent-2026' && Number(position) === 12;
 }
 
+/**
+ * La boutique du jeu dans l'environnement courant, jamais une adresse en dur :
+ * la préproduction ne renvoie pas vers la production. Le site public lit
+ * l'origine du tableau de bord dans /env.js (`dashboardUrl`, réglée par
+ * RESURGENCE_WEB_DASHBOARD_PUBLIC_URL) ; le tableau de bord n'en donne pas et
+ * garde donc un lien relatif à sa propre origine. Sans /env.js, le lien reste
+ * relatif : cassé au pire, jamais vers un autre environnement.
+ */
+export function shopUrl() {
+  const env = window.PR_ENV || {};
+  const game = typeof env.dashboardUrl === 'string' ? env.dashboardUrl.replace(/\/+$/, '') : '';
+  return `${game}/collection#boutique`;
+}
+
 export function shopLink(label, cls) {
   const link = el('a', cls, label);
-  link.href = 'https://play.projet-resurgence.fr/collection#boutique';
+  link.href = shopUrl();
   return link;
 }
 

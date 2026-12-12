@@ -29,6 +29,7 @@ from flask import (
 
 from settings import (
     BASE_DIR,
+    DASHBOARD_PUBLIC_URL,
     MAP_PUBLIC_URL,
     PR_API_PUBLIC_URL,
     PR_API_URL,
@@ -466,6 +467,9 @@ def env_js():
             "authUrl": WEBAUTH_PUBLIC_URL,
             "siteUrl": PUBLIC_URL,
             "mapUrl": MAP_PUBLIC_URL,
+            # The game dashboard's origin, so a link to it (Advent shop unlock)
+            # stays in this environment: preproduction never sends to production.
+            "dashboardUrl": DASHBOARD_PUBLIC_URL,
             "engagement": (
                 {"environment": ENGAGEMENT_ENVIRONMENT, "site": ENGAGEMENT_SITE}
                 if ENGAGEMENT_ENVIRONMENT in {"development", "preprod", "production"}

@@ -5,7 +5,7 @@
 // Tout texte venant des données passe par textContent ; seul `body_html`, rendu
 // côté serveur par content_markdown.py (le seul moteur du site), est injecté tel quel.
 import { ready, apiFetch, login } from '../components/auth.js?v=1.0.0';
-import { el, fmtNum, describeRewards as rewardsFor, mediaNodes, isShopUnlock, shopLink, showShopUnlock } from './advent-common.js?v=1.2.1';
+import { el, fmtNum, describeRewards as rewardsFor, mediaNodes, isShopUnlock, shopLink, showShopUnlock } from './advent-common.js?v=1.2.2';
 
 const root = document.querySelector('.sig-page');
 const KEY = root.dataset.eventKey;
