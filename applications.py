@@ -23,7 +23,11 @@ applications_bp = Blueprint("applications", __name__)
 
 CLIENT_DOWNLOADS_URL = os.getenv(
     "RESURGENCE_WEB_CLIENT_DOWNLOADS_URL", "http://client-downloads:80").rstrip("/")
-APP_FILE = re.compile(r"^Resurgence-[0-9.]+-[a-z0-9-]+\.(zip|tar\.gz|apk)$")
+# Resurgence-<X.Y.Z>-<plateforme> en production ; Resurgence-Preprod-<sha7>-<plateforme>
+# (ou Resurgence-Dev-…) ailleurs : le canal et la construction sont dans le nom
+# (Resurgence-Client/core/artifact-names.js, nommage du 14 décembre 2026).
+APP_FILE = re.compile(
+    r"^Resurgence(?:-Preprod|-Dev)?-(?:[0-9]{1,3}\.[0-9]{1,2}\.[0-9]{1,2}|[0-9a-f]{7})-[a-z0-9-]+\.(zip|tar\.gz|apk)$")
 #: Ordre et libellés des sections ; une plateforme absente du manifeste n'est
 #: pas affichée, une plateforme inconnue du manifeste non plus.
 PLATFORMS = (
