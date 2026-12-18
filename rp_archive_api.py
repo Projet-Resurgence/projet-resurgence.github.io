@@ -31,7 +31,8 @@ rp_archive_bp = Blueprint("rp_archive", __name__)
 
 #: Un identifiant public de contribution. Vérifié AVANT d'entrer dans une URL
 #: de PR_API : `requests` résout `..`, et ce segment vient du navigateur.
-_ENTRY_ID = re.compile(r"^[A-Za-z0-9_-]{8,32}$")
+# \Z et non $ : « $ » laisse passer un saut de ligne final dans le chemin relayé.
+_ENTRY_ID = re.compile(r"[A-Za-z0-9_-]{8,32}\Z")
 MAX_BODY = 60_000
 BATCH_MAX_ITEMS = 25
 RELAY_CLIENT_TAG = "resurgence-web"
