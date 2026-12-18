@@ -329,12 +329,12 @@ async function batchPreview() {
     box.type = 'checkbox';
     box.checked = !blocked;
     box.dataset.include = '1';
-    label.append(box, document.createTextNode(` Action ${index + 1}`));
+    label.append(box, document.createTextNode(` Texte ${index + 1}`));
     const rendered = el('article', 'rpa-rendered');
     rendered.innerHTML = item.action_html; // rendu par le moteur du site
     row.append(label, rendered);
     if (found.too_short) row.append(el('p', 'rpa-batch-flag', 'Texte trop court pour être déposé.'));
-    if (found.same_as !== null && found.same_as !== undefined) row.append(el('p', 'rpa-batch-flag', `Même texte que l'action ${found.same_as + 1} de ce lot.`));
+    if (found.same_as !== null && found.same_as !== undefined) row.append(el('p', 'rpa-batch-flag', `Même texte que le n° ${found.same_as + 1} de ce lot.`));
     if ((found.own || []).length) row.append(el('p', 'rpa-batch-flag', 'Vous avez déjà déposé ce texte.'));
     if ((found.others || []).length) row.append(el('p', 'rpa-batch-flag', 'Déjà déposé par un autre compte : à contester depuis le formulaire, action par action.'));
     row.append(el('p', 'rpa-batch-result'));
