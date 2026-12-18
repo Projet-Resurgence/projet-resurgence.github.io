@@ -62,6 +62,12 @@
      <label for="rpa-bilan-text" class="rpa-sublabel">Texte du bilan</label>
      <textarea id="rpa-bilan-text" name="bilan_text" rows="8" maxlength="{{ max_body }}"></textarea>
     </div>
+    <div class="rpa-field" data-bilan-author hidden>
+     <label for="rpa-bilan-author">Membre du staff qui a rédigé ce bilan <span class="rpa-optional">(si vous le savez)</span></label>
+     <input id="rpa-bilan-author" name="bilan_author_name" maxlength="128" autocomplete="off">
+     <p class="rpa-help">Son autorisation lui sera demandée. Tant qu'il n'a pas répondu, le texte du bilan
+      n'entre dans aucun traitement.</p>
+    </div>
    </fieldset>
 
    <fieldset class="rpa-fieldset">
@@ -69,7 +75,10 @@
     <label class="rpa-choice"><input type="checkbox" name="authorship_declared"> Je déclare avoir écrit cette action. <span class="rpa-required">Nécessaire au dépôt.</span></label>
     <label class="rpa-choice"><input type="checkbox" name="consent_archive"> J'accepte que ce texte soit conservé dans l'archive interne de Résurgence. <span class="rpa-required">Nécessaire au dépôt.</span></label>
     <label class="rpa-choice"><input type="checkbox" name="consent_public_display"> J'accepte qu'il puisse être affiché publiquement sur le site. <span class="rpa-optional">Facultatif.</span></label>
-    <label class="rpa-choice"><input type="checkbox" name="consent_automated_processing"> J'accepte qu'il puisse être soumis à des traitements automatisés (classement, résumés, recherche). <span class="rpa-optional">Facultatif ; aucun traitement n'existe aujourd'hui.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_ai_classification"> J'accepte qu'il puisse être classé et résumé par une IA (classement, entités, chronologie, recherche). <span class="rpa-optional">Facultatif.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_ai_training"> J'accepte qu'il puisse servir à entraîner un modèle d'IA. <span class="rpa-optional">Facultatif.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_model_publication"> J'accepte qu'un modèle entraîné avec ce texte puisse être publié. <span class="rpa-optional">Facultatif.</span></label>
+    <p class="rpa-help">Aucun de ces traitements n'existe aujourd'hui. Une case non cochée est un refus.</p>
     <p class="rpa-help">Chaque autorisation se retire séparément, à tout moment, depuis « Mes contributions ».</p>
    </fieldset>
 
@@ -91,6 +100,56 @@
     <article class="rpa-rendered" data-preview-bilan></article>
    </div>
   </section>
+ </section>
+
+ <section class="v-shell rpa-panel" data-batch hidden aria-labelledby="rpa-batch-title">
+  <h2 id="rpa-batch-title" class="sig-h2">Importer plusieurs actions</h2>
+  <p class="rpa-help">Pour reprendre un historique : collez jusqu'à {{ batch_max }} actions, séparées par une ligne
+   ne contenant que <code>=====</code>. Le pays, la déclaration d'auteur et les autorisations choisis dans le
+   formulaire ci-dessus s'appliquent à toutes. Les bilans s'ajoutent ensuite, action par action.</p>
+  <form class="rpa-form" data-batch-form novalidate>
+   <div class="rpa-field">
+    <label for="rpa-batch-text">Actions, séparées par une ligne <code>=====</code></label>
+    <textarea id="rpa-batch-text" name="batch_text" rows="12"></textarea>
+   </div>
+   <div class="rpa-actions">
+    <button type="button" class="sig-btn sig-btn-ghost" data-batch-preview>Prévisualiser le lot</button>
+    <button type="button" class="sig-btn" data-batch-submit hidden>Déposer les actions cochées</button>
+    <button type="button" class="sig-btn sig-btn-ghost" data-batch-drafts hidden>Les enregistrer en brouillons</button>
+   </div>
+  </form>
+  <p class="rpa-status" data-batch-status role="status" aria-live="polite"></p>
+  <ol class="rpa-list rpa-batch-list" data-batch-list></ol>
+ </section>
+
+ <section class="v-shell rpa-panel" id="autorisations" data-registry hidden aria-labelledby="rpa-registry-title">
+  <h2 id="rpa-registry-title" class="sig-h2">Mes bilans : ce que j'autorise</h2>
+  <p class="rpa-help">Si vous avez rédigé des bilans en tant que membre du staff, répondez ici une fois pour
+   tous. Tant que vous n'avez pas répondu, rien n'est autorisé. Vous pouvez changer d'avis : chaque réponse
+   est conservée, la dernière fait foi.</p>
+  <p class="rpa-pending" data-registry-pending hidden role="status"></p>
+  <form class="rpa-form" data-registry-form novalidate>
+   <fieldset class="rpa-fieldset">
+    <legend>Cette réponse vaut pour</legend>
+    <label class="rpa-choice"><input type="radio" name="scope" value="both" checked> Tous mes bilans, déjà déposés et à venir</label>
+    <label class="rpa-choice"><input type="radio" name="scope" value="historical"> Seulement mes bilans déjà déposés ici</label>
+    <label class="rpa-choice"><input type="radio" name="scope" value="future"> Seulement ceux qui seront déposés à partir de maintenant</label>
+   </fieldset>
+   <fieldset class="rpa-fieldset">
+    <legend>J'autorise</legend>
+    <label class="rpa-choice"><input type="checkbox" name="archive"> La conservation de mes bilans dans l'archive de Résurgence</label>
+    <label class="rpa-choice"><input type="checkbox" name="ai_classification"> Leur classement et leur résumé par une IA</label>
+    <label class="rpa-choice"><input type="checkbox" name="ai_training"> Leur usage pour entraîner un modèle d'IA</label>
+    <label class="rpa-choice"><input type="checkbox" name="model_publication"> La publication éventuelle d'un modèle entraîné avec eux</label>
+    <p class="rpa-help">Une case non cochée est un refus pour cet usage seulement. Refuser la conservation
+     retire le texte de vos bilans déjà déposés ; il reste noté qu'un bilan a existé.</p>
+   </fieldset>
+   <div class="rpa-actions">
+    <button type="button" class="sig-btn" data-registry-save>Enregistrer ma réponse</button>
+   </div>
+  </form>
+  <p class="rpa-status" data-registry-status role="status" aria-live="polite"></p>
+  <ol class="rpa-registry-history" data-registry-history></ol>
  </section>
 
  <section class="v-shell rpa-panel" data-mine hidden aria-labelledby="rpa-mine-title">

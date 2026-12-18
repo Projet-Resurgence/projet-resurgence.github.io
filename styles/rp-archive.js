@@ -15,8 +15,13 @@ const EVENTS = {
   created: 'Brouillon créé', revised: 'Texte modifié', submitted: 'Déposée dans l\'archive',
   consent_changed: 'Autorisations modifiées', withdrawn: 'Retirée', erased: 'Textes effacés',
   report_opened: 'Signalement reçu', report_resolved: 'Signalement traité', removed: 'Écartée par le staff',
+  bilan_author_identified: 'Auteur du bilan indiqué', bilan_text_removed: 'Texte du bilan retiré à la demande de son auteur',
 };
-const CONSENTS = ['archive', 'public_display', 'automated_processing'];
+const CONSENTS = ['archive', 'public_display', 'ai_classification', 'ai_training', 'model_publication'];
+const PURPOSES = ['archive', 'ai_classification', 'ai_training', 'model_publication'];
+const PURPOSE_LABELS = { archive: 'conservation', ai_classification: 'classement par IA', ai_training: 'entraînement', model_publication: 'publication de modèles' };
+const SCOPE_LABELS = { both: 'tous mes bilans', historical: 'bilans déjà déposés', future: 'bilans à venir' };
+const BATCH_SEPARATOR = /^\s*={5,}\s*$/m;
 let currentId = null;
 let currentStatus = 'draft';
 
@@ -57,6 +62,10 @@ function collect(fields) {
     payload.bilan_rights = fields.bilan_rights || null;
     payload.bilan_text = fields.bilan_text || '';
   }
+  // L'auteur du bilan, distinct de l'auteur de l'action : un nom, jamais un compte.
+  if ((bilanState === 'provided' || bilanState === 'exists') && fields.bilan_rights !== 'author') {
+    payload.bilan_author_name = fields.bilan_author_name || '';
+  }
   return payload;
 }
 
@@ -75,6 +84,7 @@ function fillForm(entry) {
   form.elements.discord_reference.value = entry.discord_reference || '';
   form.elements.action_text.value = entry.action_text || '';
   form.elements.bilan_text.value = entry.bilan_text || '';
+  form.elements.bilan_author_name.value = entry.bilan_rights === 'author' ? '' : (entry.bilan_author_name || '');
   form.elements.authorship_declared.checked = Boolean(entry.authorship_declared);
   for (const name of CONSENTS) form.elements[`consent_${name}`].checked = Boolean((entry.consents || {})[name]);
   for (const radio of form.querySelectorAll('input[name=bilan_state]')) radio.checked = radio.value === (entry.bilan_state || 'unknown');
@@ -83,8 +93,10 @@ function fillForm(entry) {
 }
 
 function syncBilan() {
-  const provided = form.querySelector('input[name=bilan_state]:checked')?.value === 'provided';
-  $('[data-bilan]').hidden = !provided;
+  const state = form.querySelector('input[name=bilan_state]:checked')?.value;
+  const rights = form.querySelector('input[name=bilan_rights]:checked')?.value;
+  $('[data-bilan]').hidden = state !== 'provided';
+  $('[data-bilan-author]').hidden = !(state === 'exists' || (state === 'provided' && rights !== 'author'));
 }
 
 function setCurrent(entry) {
@@ -252,6 +264,126 @@ async function loadMine() {
   if (out && !out.success) say(out.error || 'Vos contributions ne peuvent pas être affichées pour le moment.', true);
 }
 
+// ── Import par lots ─────────────────────────────────────────────────────────
+
+let batchTexts = [];
+
+function splitBatch(raw) {
+  return raw.split(BATCH_SEPARATOR).map((part) => part.trim()).filter(Boolean);
+}
+
+function batchSay(message, isError = false) {
+  const node = $('[data-batch-status]');
+  node.textContent = message || '';
+  node.classList.toggle('is-error', Boolean(isError));
+}
+
+async function batchPreview() {
+  batchTexts = splitBatch($('[data-batch-form]').elements.batch_text.value);
+  const list = $('[data-batch-list]');
+  list.replaceChildren();
+  $('[data-batch-submit]').hidden = true;
+  $('[data-batch-drafts]').hidden = true;
+  if (!batchTexts.length) { batchSay('Collez au moins une action.', true); return; }
+  const out = await apiFetch('/api/rp-archive/batch/preview', {
+    method: 'POST', body: JSON.stringify({ items: batchTexts.map((text) => ({ action_text: text })) }),
+  });
+  if (!out || !out.success) { batchSay((out && out.error) || 'Prévisualisation indisponible.', true); return; }
+  out.data.items.forEach((item, index) => {
+    const row = el('li', 'rpa-batch-item');
+    row.dataset.index = String(index);
+    const found = item.duplicates || {};
+    const blocked = found.too_short || found.same_as !== null && found.same_as !== undefined
+      || (found.own || []).length > 0 || (found.others || []).length > 0;
+    const label = el('label', 'rpa-choice');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = !blocked;
+    box.dataset.include = '1';
+    label.append(box, document.createTextNode(` Action ${index + 1}`));
+    const rendered = el('article', 'rpa-rendered');
+    rendered.innerHTML = item.action_html; // rendu par le moteur du site
+    row.append(label, rendered);
+    if (found.too_short) row.append(el('p', 'rpa-batch-flag', 'Texte trop court pour être déposé.'));
+    if (found.same_as !== null && found.same_as !== undefined) row.append(el('p', 'rpa-batch-flag', `Même texte que l'action ${found.same_as + 1} de ce lot.`));
+    if ((found.own || []).length) row.append(el('p', 'rpa-batch-flag', 'Vous avez déjà déposé ce texte.'));
+    if ((found.others || []).length) row.append(el('p', 'rpa-batch-flag', 'Déjà déposé par un autre compte : à contester depuis le formulaire, action par action.'));
+    row.append(el('p', 'rpa-batch-result'));
+    list.append(row);
+  });
+  $('[data-batch-submit]').hidden = false;
+  $('[data-batch-drafts]').hidden = false;
+  batchSay(out.data.duplicates_checked ? `${batchTexts.length} action(s) lue(s). Décochez celles à laisser de côté.`
+    : 'La recherche de doublons n\'a pas pu être faite ; ils seront vérifiés au dépôt.');
+}
+
+async function batchSend(submit) {
+  const common = readForm();
+  const rows = [...root.querySelectorAll('.rpa-batch-item')].filter((row) => row.querySelector('[data-include]').checked);
+  if (!rows.length) { batchSay('Aucune action cochée.', true); return; }
+  const items = rows.map((row) => ({
+    historical_country_name: common.historical_country_name,
+    historical_country_id: common.historical_country_id,
+    historical_date: common.historical_date,
+    authorship_declared: common.authorship_declared,
+    consents: common.consents,
+    action_text: batchTexts[Number(row.dataset.index)],
+  }));
+  const out = await apiFetch('/api/rp-archive/batch', { method: 'POST', body: JSON.stringify({ items, submit }) });
+  if (!out || !out.success) { batchSay((out && out.error) || 'Import impossible pour le moment.', true); return; }
+  out.data.results.forEach((result, position) => {
+    const row = rows[position];
+    const note = row.querySelector('.rpa-batch-result');
+    note.textContent = result.ok ? (result.status === 'submitted' ? 'Déposée.' : 'Enregistrée en brouillon.')
+      : `Refusée : ${result.error || 'raison inconnue'}${result.id ? ' (gardée en brouillon)' : ''}`;
+    row.querySelector('[data-include]').checked = false;
+    row.querySelector('[data-include]').disabled = true;
+  });
+  batchSay(`${out.data.accepted} acceptée(s), ${out.data.refused} refusée(s).`, out.data.refused > 0);
+  loadMine();
+}
+
+// ── Registre : ce que j'autorise pour mes bilans ────────────────────────────
+
+function describeAnswer(answer) {
+  const granted = PURPOSES.filter((name) => answer.purposes[name]).map((name) => PURPOSE_LABELS[name]);
+  return `${fmtDate.format(new Date(answer.answered_at))} — ${SCOPE_LABELS[answer.scope]} : ${granted.length ? granted.join(', ') : 'tout refusé'}`;
+}
+
+function renderRegistry(data) {
+  const pending = $('[data-registry-pending]');
+  pending.hidden = !data.pending;
+  pending.textContent = data.pending
+    ? `${data.pending} bilan(s) dont vous êtes indiqué comme auteur attendent votre réponse. Sans réponse, rien n'est autorisé.` : '';
+  const history = $('[data-registry-history]');
+  history.replaceChildren();
+  for (const answer of [...data.history].reverse()) history.append(el('li', null, describeAnswer(answer)));
+  const current = data.current.future || data.current.historical;
+  if (current) for (const name of PURPOSES) $('[data-registry-form]').elements[name].checked = Boolean(current.purposes[name]);
+}
+
+async function loadRegistry() {
+  const out = await apiFetch('/api/rp-archive/consent');
+  if (out && out.success) renderRegistry(out.data);
+}
+
+async function saveRegistry() {
+  const fields = $('[data-registry-form]').elements;
+  const node = $('[data-registry-status]');
+  const refusesArchive = !fields.archive.checked;
+  if (refusesArchive && !window.confirm('Refuser la conservation retire le texte de vos bilans déjà déposés que cette réponse couvre. Continuer ?')) return;
+  const out = await apiFetch('/api/rp-archive/consent', {
+    method: 'POST',
+    body: JSON.stringify({
+      scope: fields.scope.value,
+      purposes: Object.fromEntries(PURPOSES.map((name) => [name, fields[name].checked])),
+    }),
+  });
+  node.classList.toggle('is-error', !(out && out.success));
+  node.textContent = out && out.success ? 'Réponse enregistrée.' : (out && out.error) || 'Enregistrement impossible pour le moment.';
+  if (out && out.success) renderRegistry(out.data);
+}
+
 async function load() {
   const user = await ready();
   if (!user) {
@@ -269,7 +401,16 @@ async function load() {
   $('[data-preview]').addEventListener('click', preview);
   $('[data-submit]').addEventListener('click', submit);
   $('[data-new]').addEventListener('click', startNew);
+  $('[data-batch]').hidden = false;
+  $('[data-registry]').hidden = false;
+  $('[data-batch-form]').addEventListener('submit', (event) => event.preventDefault());
+  $('[data-registry-form]').addEventListener('submit', (event) => event.preventDefault());
+  $('[data-batch-preview]').addEventListener('click', batchPreview);
+  $('[data-batch-submit]').addEventListener('click', () => batchSend(true));
+  $('[data-batch-drafts]').addEventListener('click', () => batchSend(false));
+  $('[data-registry-save]').addEventListener('click', saveRegistry);
   loadMine();
+  loadRegistry();
 }
 
 if (root) load();

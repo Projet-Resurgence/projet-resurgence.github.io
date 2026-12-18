@@ -32,6 +32,7 @@ rp_archive_bp = Blueprint("rp_archive", __name__)
 #: de PR_API : `requests` résout `..`, et ce segment vient du navigateur.
 _ENTRY_ID = re.compile(r"^[A-Za-z0-9_-]{8,32}$")
 MAX_BODY = 60_000
+BATCH_MAX_ITEMS = 25
 RELAY_CLIENT_TAG = "resurgence-web"
 
 
@@ -131,7 +132,8 @@ def page_rp_archive():
         "noindex": True,
     }
     response = Response(render_template("archives-rp.html", page=page, slug="archives-rp",
-                                        countries=_countries(), public_url=PUBLIC_URL, max_body=MAX_BODY))
+                                        countries=_countries(), public_url=PUBLIC_URL, max_body=MAX_BODY,
+                                        batch_max=BATCH_MAX_ITEMS))
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -244,3 +246,79 @@ def api_preview():
         # Faux : l'archive n'a pas répondu, l'absence de doublon n'est PAS établie.
         "duplicates_checked": checked,
     }}, 200)
+
+
+# ── Import par lots ──────────────────────────────────────────────────────────
+
+def _batch_items(body):
+    items = (body or {}).get("items")
+    if not isinstance(items, list) or not 1 <= len(items) <= BATCH_MAX_ITEMS \
+            or any(not isinstance(item, dict) for item in items):
+        return None
+    return items
+
+
+@rp_archive_bp.route("/api/rp-archive/batch/preview", methods=["POST"])
+@require_auth
+def api_batch_preview():
+    """Chaque action du lot, rendue par le moteur du site, avec ses doublons
+    (dans l'archive et à l'intérieur du lot). Rien n'est enregistré."""
+    items = _batch_items(_json_body())
+    texts = [item.get("action_text") for item in items or []]
+    if items is None or any(not isinstance(t, str) or len(t) > MAX_BODY for t in texts):
+        return _no_store({"success": False,
+                          "error": f"Un lot contient de 1 à {BATCH_MAX_ITEMS} actions, chacune un texte."}, 400)
+    account_id = _account_id()
+    if not account_id:
+        return _no_store({"success": False, "code": "account_required", "error": "Reconnectez-vous."}, 401)
+    found, checked = None, False
+    try:
+        resp = _relay_call("POST", "/rp-archive/me/duplicates", account_id, json={"texts": texts})
+        if resp.status_code == 200:
+            found = resp.json()["data"]["items"]
+            checked = isinstance(found, list) and len(found) == len(texts)
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        pass
+    empty = {"own": [], "others": [], "same_as": None, "too_short": False}
+    return _no_store({"success": True, "data": {
+        "items": [{"action_html": render_markdown(text), "duplicates": found[i] if checked else empty}
+                  for i, text in enumerate(texts)],
+        "duplicates_checked": checked,
+    }}, 200)
+
+
+@rp_archive_bp.route("/api/rp-archive/batch", methods=["POST"])
+@require_auth
+def api_batch():
+    body = _json_body()
+    items = _batch_items(body)
+    if items is None:
+        return _no_store({"success": False,
+                          "error": f"Un lot contient de 1 à {BATCH_MAX_ITEMS} actions."}, 400)
+    return _relay("POST", "/rp-archive/me/batch", json={"items": items, "submit": body.get("submit") is True})
+
+
+# ── Registre des autorisations, demandes en attente ──────────────────────────
+
+@rp_archive_bp.route("/api/rp-archive/consent", methods=["GET"])
+@require_auth
+def api_consent():
+    return _relay("GET", "/rp-archive/me/consent")
+
+
+@rp_archive_bp.route("/api/rp-archive/consent", methods=["POST"])
+@require_auth
+def api_answer_consent():
+    body = _json_body()
+    if body is None:
+        return _no_store({"success": False, "error": "Corps JSON attendu."}, 400)
+    return _relay("POST", "/rp-archive/me/consent",
+                  json={"scope": body.get("scope"), "purposes": body.get("purposes")})
+
+
+@rp_archive_bp.route("/api/rp-archive/consent-requests", methods=["GET"])
+@require_auth
+def api_consent_requests():
+    """Lu par le bandeau du site à la connexion. Aucun message n'est envoyé :
+    ni MP Discord, ni e-mail."""
+    return _relay("GET", "/rp-archive/me/consent-requests")

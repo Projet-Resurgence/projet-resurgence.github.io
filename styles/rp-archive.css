@@ -1,8 +1,9 @@
 /* Archives RP : formulaire de dépôt. S'appuie sur loyalty.css (.sig-*). */
 .rpa-panel { margin-bottom: 2.5rem; }
+.rpa-panel > .rpa-help { max-width: 78ch; margin-bottom: 0.9rem; }
 .rpa-form { display: grid; gap: 1.25rem; max-width: 78ch; }
-.rpa-row { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-.rpa-field { display: grid; gap: 0.35rem; min-width: 0; }
+.rpa-row { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; }
+.rpa-field { display: grid; gap: 0.35rem; min-width: 0; align-content: start; }
 .rpa-field label, .rpa-sublabel { font-weight: 600; }
 .rpa-field input, .rpa-form textarea {
   width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; font: inherit;
@@ -15,7 +16,8 @@
 .rpa-required { color: var(--v-ink-soft); font-size: 0.88rem; }
 .rpa-fieldset { border: 1px solid var(--v-line-strong); border-radius: 8px; padding: 1rem 1.1rem; display: grid; gap: 0.6rem; margin: 0; min-width: 0; }
 .rpa-fieldset legend { font-weight: 700; padding: 0 0.4rem; }
-.rpa-choice { display: flex; gap: 0.6rem; align-items: baseline; line-height: 1.45; }
+.rpa-choice { display: grid; grid-template-columns: auto 1fr; gap: 0 0.6rem; align-items: baseline; line-height: 1.45; }
+.rpa-choice > span { grid-column: 2; }
 .rpa-choice input { flex: none; }
 .rpa-bilan { display: grid; gap: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed var(--v-line-strong); }
 .rpa-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
@@ -34,3 +36,10 @@
 .rpa-history { margin-top: 1.5rem; max-width: 78ch; display: grid; gap: 0.75rem; }
 .rpa-history pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; padding: 0.75rem; border: 1px solid var(--v-line-strong); border-radius: 6px; max-height: 18rem; overflow: auto; }
 .rpa-history ol { margin: 0; padding-left: 1.2rem; }
+.rpa-batch-list { list-style: decimal; padding-left: 1.4rem; }
+.rpa-batch-item { border: 1px solid var(--v-line-strong); border-radius: 8px; padding: 0.85rem 1rem; display: grid; gap: 0.5rem; }
+.rpa-batch-item .rpa-rendered { max-height: 14rem; overflow: auto; }
+.rpa-batch-flag { color: var(--sig-amber); font-size: 0.9rem; margin: 0; }
+.rpa-batch-result { font-weight: 600; margin: 0; }
+.rpa-pending { border: 1px solid var(--sig-amber); border-radius: 8px; padding: 0.75rem 1rem; max-width: 78ch; }
+.rpa-registry-history { max-width: 78ch; color: var(--v-ink-soft); font-size: 0.92rem; padding-left: 1.2rem; }
