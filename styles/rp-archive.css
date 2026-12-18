@@ -1,0 +1,36 @@
+/* Archives RP : formulaire de dépôt. S'appuie sur loyalty.css (.sig-*). */
+.rpa-panel { margin-bottom: 2.5rem; }
+.rpa-form { display: grid; gap: 1.25rem; max-width: 78ch; }
+.rpa-row { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.rpa-field { display: grid; gap: 0.35rem; min-width: 0; }
+.rpa-field label, .rpa-sublabel { font-weight: 600; }
+.rpa-field input, .rpa-form textarea {
+  width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; font: inherit;
+  color: var(--v-ink); background: transparent;
+  border: 1px solid var(--v-line-strong); border-radius: 6px;
+}
+.rpa-form textarea { resize: vertical; line-height: 1.5; }
+.rpa-field input:focus-visible, .rpa-form textarea:focus-visible { outline: 2px solid var(--sig-amber); outline-offset: 2px; }
+.rpa-help, .rpa-optional { color: var(--v-ink-muted); font-size: 0.88rem; margin: 0; font-weight: 400; }
+.rpa-required { color: var(--v-ink-soft); font-size: 0.88rem; }
+.rpa-fieldset { border: 1px solid var(--v-line-strong); border-radius: 8px; padding: 1rem 1.1rem; display: grid; gap: 0.6rem; margin: 0; min-width: 0; }
+.rpa-fieldset legend { font-weight: 700; padding: 0 0.4rem; }
+.rpa-choice { display: flex; gap: 0.6rem; align-items: baseline; line-height: 1.45; }
+.rpa-choice input { flex: none; }
+.rpa-bilan { display: grid; gap: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed var(--v-line-strong); }
+.rpa-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.rpa-status { min-height: 1.4em; margin: 0 0 0.75rem; color: var(--v-ink-soft); }
+.rpa-status.is-error { color: #e2685f; }
+.rpa-duplicate { margin-top: 1.25rem; padding: 0.9rem 1.1rem; border: 1px solid var(--sig-amber); border-radius: 8px; max-width: 78ch; display: grid; gap: 0.6rem; }
+.rpa-preview { margin-top: 2rem; max-width: 78ch; }
+.rpa-rendered { border-left: 3px solid var(--v-line-strong); padding: 0.25rem 0 0.25rem 1.1rem; overflow-wrap: anywhere; line-height: 1.6; }
+.rpa-rendered img, .rpa-rendered iframe { max-width: 100%; }
+.rpa-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; max-width: 78ch; }
+.rpa-item { border: 1px solid var(--v-line-strong); border-radius: 8px; padding: 0.85rem 1rem; display: grid; gap: 0.5rem; }
+.rpa-item-head { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; justify-content: space-between; }
+.rpa-item-title { font-weight: 700; overflow-wrap: anywhere; }
+.rpa-badge { font-size: 0.8rem; padding: 0.1rem 0.55rem; border-radius: 999px; border: 1px solid var(--v-line-strong); white-space: nowrap; }
+.rpa-item-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rpa-history { margin-top: 1.5rem; max-width: 78ch; display: grid; gap: 0.75rem; }
+.rpa-history pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; padding: 0.75rem; border: 1px solid var(--v-line-strong); border-radius: 6px; max-height: 18rem; overflow: auto; }
+.rpa-history ol { margin: 0; padding-left: 1.2rem; }

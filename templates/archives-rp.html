@@ -1,0 +1,108 @@
+{% extends "_vitrine_base.html" %}
+
+{% block head_extra %}
+ <link rel="stylesheet" href="/styles/loyalty.css?v=1.4.0">
+ <link rel="stylesheet" href="/styles/rp-archive.css?v=1.0.0">
+{% endblock %}
+
+{% block content %}
+<div class="sig-page rpa-page" data-max-body="{{ max_body }}">
+ <header class="sig-hero v-shell">
+  <p class="sig-kicker">Archives RP</p>
+  <h1 class="sig-title">Déposer une action</h1>
+  <p class="sig-lede">Collez ici le texte d'une action RP que <strong>vous</strong> avez écrite, pour qu'elle
+   reste dans la mémoire de Résurgence. Rien n'est récupéré sur Discord : seul ce que vous déposez
+   vous-même entre dans l'archive, et vous choisissez ce qu'on a le droit d'en faire.</p>
+  <button type="button" class="sig-login" data-login hidden>Se connecter</button>
+ </header>
+
+ <section class="v-shell rpa-panel" data-editor hidden aria-labelledby="rpa-form-title">
+  <h2 id="rpa-form-title" class="sig-h2" data-form-title>Nouvelle contribution</h2>
+  <p class="rpa-status" data-status role="status" aria-live="polite"></p>
+  <form class="rpa-form" data-form novalidate>
+   <div class="rpa-field">
+    <label for="rpa-country">Pays auquel l'action se rapporte</label>
+    <input id="rpa-country" name="historical_country_name" list="rpa-countries" maxlength="160" required
+           autocomplete="off">
+    <datalist id="rpa-countries">
+     {% for country in countries %}<option value="{{ country.name }}" data-id="{{ country.id }}"></option>
+     {% endfor %}
+    </datalist>
+    <p class="rpa-help">Le pays de l'époque, même si vous ne le jouez plus ou s'il n'existe plus :
+     saisissez alors simplement son nom.</p>
+   </div>
+   <div class="rpa-row">
+    <div class="rpa-field">
+     <label for="rpa-date">Date historique <span class="rpa-optional">(facultatif)</span></label>
+     <input id="rpa-date" name="historical_date" maxlength="60" placeholder="ex. printemps 2289, mars 2025">
+    </div>
+    <div class="rpa-field">
+     <label for="rpa-ref">Référence du message Discord <span class="rpa-optional">(facultatif)</span></label>
+     <input id="rpa-ref" name="discord_reference" maxlength="200" inputmode="url">
+     <p class="rpa-help">Gardée comme simple référence. Le site n'ouvre jamais ce lien.</p>
+    </div>
+   </div>
+   <div class="rpa-field">
+    <label for="rpa-action">Texte original de l'action</label>
+    <textarea id="rpa-action" name="action_text" rows="14" maxlength="{{ max_body }}" required></textarea>
+    <p class="rpa-help">La mise en forme Discord est comprise (gras, italique, titres, listes, citations).</p>
+   </div>
+
+   <fieldset class="rpa-fieldset">
+    <legend>Bilan de cette action</legend>
+    <label class="rpa-choice"><input type="radio" name="bilan_state" value="unknown" checked> Je ne sais pas</label>
+    <label class="rpa-choice"><input type="radio" name="bilan_state" value="none"> Il n'y a pas eu de bilan</label>
+    <label class="rpa-choice"><input type="radio" name="bilan_state" value="exists"> Il y a eu un bilan, je n'en fournis pas le texte</label>
+    <label class="rpa-choice"><input type="radio" name="bilan_state" value="provided"> Je fournis le texte du bilan</label>
+    <div class="rpa-bilan" data-bilan hidden>
+     <p class="rpa-help">Un bilan appartient à la personne qui l'a rédigé. Ne le déposez que si c'est vous,
+      ou si vous êtes membre du staff.</p>
+     <label class="rpa-choice"><input type="radio" name="bilan_rights" value="author"> J'ai rédigé ce bilan</label>
+     <label class="rpa-choice" data-staff-right hidden><input type="radio" name="bilan_rights" value="staff"> Je le dépose en tant que membre du staff</label>
+     <label for="rpa-bilan-text" class="rpa-sublabel">Texte du bilan</label>
+     <textarea id="rpa-bilan-text" name="bilan_text" rows="8" maxlength="{{ max_body }}"></textarea>
+    </div>
+   </fieldset>
+
+   <fieldset class="rpa-fieldset">
+    <legend>Ce que vous autorisez</legend>
+    <label class="rpa-choice"><input type="checkbox" name="authorship_declared"> Je déclare avoir écrit cette action. <span class="rpa-required">Nécessaire au dépôt.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_archive"> J'accepte que ce texte soit conservé dans l'archive interne de Résurgence. <span class="rpa-required">Nécessaire au dépôt.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_public_display"> J'accepte qu'il puisse être affiché publiquement sur le site. <span class="rpa-optional">Facultatif.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_automated_processing"> J'accepte qu'il puisse être soumis à des traitements automatisés (classement, résumés, recherche). <span class="rpa-optional">Facultatif ; aucun traitement n'existe aujourd'hui.</span></label>
+    <p class="rpa-help">Chaque autorisation se retire séparément, à tout moment, depuis « Mes contributions ».</p>
+   </fieldset>
+
+   <div class="rpa-actions">
+    <button type="button" class="sig-btn sig-btn-ghost" data-save>Enregistrer le brouillon</button>
+    <button type="button" class="sig-btn sig-btn-ghost" data-preview>Prévisualiser</button>
+    <button type="button" class="sig-btn" data-submit>Déposer dans l'archive</button>
+    <button type="button" class="sig-btn sig-btn-ghost" data-new hidden>Nouvelle contribution</button>
+   </div>
+  </form>
+
+  <div class="rpa-duplicate" data-duplicate hidden role="alert"></div>
+
+  <section class="rpa-preview" data-preview-panel hidden aria-labelledby="rpa-preview-title">
+   <h3 id="rpa-preview-title" class="sig-h2">Prévisualisation</h3>
+   <article class="rpa-rendered" data-preview-action></article>
+   <div data-preview-bilan-wrap hidden>
+    <h4>Bilan</h4>
+    <article class="rpa-rendered" data-preview-bilan></article>
+   </div>
+  </section>
+ </section>
+
+ <section class="v-shell rpa-panel" data-mine hidden aria-labelledby="rpa-mine-title">
+  <h2 id="rpa-mine-title" class="sig-h2">Mes contributions</h2>
+  <ul class="rpa-list" data-list></ul>
+  <p class="sig-muted" data-empty hidden>Vous n'avez encore rien déposé.</p>
+  <section class="rpa-history" data-history hidden aria-label="Historique de la contribution"></section>
+ </section>
+ <noscript><p class="v-shell sig-muted">Activez JavaScript pour déposer une action.</p></noscript>
+</div>
+{% endblock %}
+
+{% block body_extra %}
+ <script type="module" src="/styles/rp-archive.js?v=1.0.0"></script>
+{% endblock %}
