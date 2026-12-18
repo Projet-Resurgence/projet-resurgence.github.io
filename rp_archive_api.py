@@ -1,6 +1,7 @@
 """Archive RP : la page /archives-rp et son relais vers PR_API.
 
-Un joueur y dépose lui-même le texte d'une action RP qu'il a écrite. Rien
+Un joueur y dépose lui-même le texte d'une action RP (avec son bilan) ou
+d'un traité RP qu'il a écrit. Rien
 n'est lu sur Discord : la référence d'un message, quand il en donne une, est
 rangée comme une chaîne et jamais suivie.
 
@@ -125,8 +126,8 @@ def _countries() -> list[dict]:
 @rp_archive_bp.route("/archives-rp/")
 def page_rp_archive():
     page = {
-        "meta_title": "Archives RP — déposer une action · Projet Résurgence",
-        "meta_description": "Déposez vous-même le texte d'une action RP que vous avez écrite, "
+        "meta_title": "Archives RP — déposer une action ou un traité · Projet Résurgence",
+        "meta_description": "Déposez vous-même le texte d'une action ou d'un traité RP que vous avez écrit, "
                             "pour qu'elle reste dans la mémoire de Résurgence.",
         "nav_page": "",
         "noindex": True,
@@ -313,7 +314,30 @@ def api_answer_consent():
     if body is None:
         return _no_store({"success": False, "error": "Corps JSON attendu."}, 400)
     return _relay("POST", "/rp-archive/me/consent",
-                  json={"scope": body.get("scope"), "purposes": body.get("purposes")})
+                  json={"subject": body.get("subject"), "scope": body.get("scope"),
+                        "purposes": body.get("purposes")})
+
+
+@rp_archive_bp.route("/api/rp-archive/decisions", methods=["POST"])
+@require_auth
+def api_decision():
+    """Décision individuelle d'un auteur sur UNE contribution. Elle prévaut sur
+    sa réponse générale quand elle restreint."""
+    body = _json_body()
+    if body is None:
+        return _no_store({"success": False, "error": "Corps JSON attendu."}, 400)
+    ref = body.get("ref")
+    if not isinstance(ref, str) or not _ENTRY_ID.match(ref):
+        return _bad_id()
+    return _relay("POST", "/rp-archive/me/decisions", json={"ref": ref, "purposes": body.get("purposes")})
+
+
+@rp_archive_bp.route("/api/rp-archive/quarantine/erase", methods=["POST"])
+@require_auth
+def api_erase_refused():
+    """L'auteur d'un refus demande l'effacement immédiat des textes qu'il a
+    fait mettre en quarantaine. Aucun champ du navigateur n'est transmis."""
+    return _relay("POST", "/rp-archive/me/quarantine/erase")
 
 
 @rp_archive_bp.route("/api/rp-archive/consent-requests", methods=["GET"])

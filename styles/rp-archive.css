@@ -5,7 +5,7 @@
 .rpa-row { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; }
 .rpa-field { display: grid; gap: 0.35rem; min-width: 0; align-content: start; }
 .rpa-field label, .rpa-sublabel { font-weight: 600; }
-.rpa-field input, .rpa-form textarea {
+.rpa-field input, .rpa-input, .rpa-form textarea {
   width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; font: inherit;
   color: var(--v-ink); background: transparent;
   border: 1px solid var(--v-line-strong); border-radius: 6px;
@@ -43,3 +43,8 @@
 .rpa-batch-result { font-weight: 600; margin: 0; }
 .rpa-pending { border: 1px solid var(--sig-amber); border-radius: 8px; padding: 0.75rem 1rem; max-width: 78ch; }
 .rpa-registry-history { max-width: 78ch; color: var(--v-ink-soft); font-size: 0.92rem; padding-left: 1.2rem; }
+
+.rpa-input { max-width: 22rem; }
+.rpa-pending { display: grid; gap: 0.6rem; justify-items: start; margin-bottom: 0.9rem; }
+.rpa-pending p { margin: 0; }
+.rpa-request { border: 1px solid var(--v-line-strong); border-radius: 8px; padding: 0.75rem 1rem; display: grid; gap: 0.5rem; }

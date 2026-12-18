@@ -1,4 +1,4 @@
-// Archives RP : dépôt volontaire d'une action par son auteur.
+// Archives RP : dépôt volontaire d'une action (avec son bilan) ou d'un traité par son auteur.
 // Brouillon, prévisualisation (rendue par le serveur), dépôt, mes contributions.
 // Aucun texte n'est gardé dans le navigateur : le brouillon vit côté serveur.
 import { ready, apiFetch, login } from '../components/auth.js?v=1.0.0';
@@ -16,11 +16,18 @@ const EVENTS = {
   consent_changed: 'Autorisations modifiées', withdrawn: 'Retirée', erased: 'Textes effacés',
   report_opened: 'Signalement reçu', report_resolved: 'Signalement traité', removed: 'Écartée par le staff',
   bilan_author_identified: 'Auteur du bilan indiqué', bilan_text_removed: 'Texte du bilan retiré à la demande de son auteur',
+  author_added: 'Auteur ajouté', author_attached: 'Auteur rattaché à un compte', decision_recorded: 'Décision individuelle enregistrée',
+  quarantined: 'Texte mis à l\'écart après le refus d\'un auteur', quarantine_released: 'Texte rétabli : le refus a été levé',
+  quarantine_purged: 'Texte effacé à l\'échéance', part_erased: 'Texte effacé définitivement',
 };
+const KIND_LABELS = { action: 'Action', treaty: 'Traité' };
+const PART_LABELS = { action: 'Action', bilan: 'Bilan', treaty: 'Traité' };
+const SUBJECT_LABELS = { actions: 'mes actions', bilans: 'mes bilans', treaties: 'mes traités' };
+let registryData = null;
 const CONSENTS = ['archive', 'public_display', 'ai_classification', 'ai_training', 'model_publication'];
 const PURPOSES = ['archive', 'ai_classification', 'ai_training', 'model_publication'];
 const PURPOSE_LABELS = { archive: 'conservation', ai_classification: 'classement par IA', ai_training: 'entraînement', model_publication: 'publication de modèles' };
-const SCOPE_LABELS = { both: 'tous mes bilans', historical: 'bilans déjà déposés', future: 'bilans à venir' };
+const SCOPE_LABELS = { both: 'tous', historical: 'rédigés avant la réponse', future: 'rédigés après la réponse' };
 const BATCH_SEPARATOR = /^\s*={5,}\s*$/m;
 let currentId = null;
 let currentStatus = 'draft';
@@ -47,7 +54,12 @@ function countryId(name) {
 
 function collect(fields) {
   const bilanState = fields.bilan_state || 'unknown';
+  const kind = fields.kind === 'treaty' ? 'treaty' : 'action';
+  const names = String(fields.co_authors || '').split('\n').map((name) => name.trim()).filter(Boolean);
   const payload = {
+    kind,
+    written_on: (fields.written_on || '').trim(),
+    co_authors: names,
     historical_country_name: fields.historical_country_name || '',
     historical_country_id: fields.historical_country_id ?? null,
     historical_date: fields.historical_date || '',
@@ -55,8 +67,11 @@ function collect(fields) {
     action_text: fields.action_text || '',
     authorship_declared: Boolean(fields.authorship_declared),
     consents: Object.fromEntries(CONSENTS.map((name) => [name, Boolean(fields[`consent_${name}`])])),
-    bilan_state: bilanState,
   };
+  // Un traité n'a pas de bilan : rien de ce bloc ne part.
+  if (kind === 'treaty') return payload;
+  payload.bilan_state = bilanState;
+  if (bilanState === 'provided' || bilanState === 'exists') payload.bilan_written_on = (fields.bilan_written_on || '').trim();
   // Le texte d'un bilan ne part que s'il est fourni ET qu'un titre est choisi.
   if (bilanState === 'provided') {
     payload.bilan_rights = fields.bilan_rights || null;
@@ -81,6 +96,11 @@ function fillForm(entry) {
   form.reset();
   form.elements.historical_country_name.value = entry.historical_country_name || '';
   form.elements.historical_date.value = entry.historical_date || '';
+  form.elements.written_on.value = entry.written_on || '';
+  form.elements.bilan_written_on.value = entry.bilan_written_on || '';
+  // Seuls les auteurs encore non rattachés se corrigent ici ; les autres relèvent du staff.
+  form.elements.co_authors.value = (entry.co_authors || []).filter((a) => !a.identified && a.part !== 'bilan').map((a) => a.name).join('\n');
+  for (const radio of form.querySelectorAll('input[name=kind]')) radio.checked = radio.value === (entry.kind || 'action');
   form.elements.discord_reference.value = entry.discord_reference || '';
   form.elements.action_text.value = entry.action_text || '';
   form.elements.bilan_text.value = entry.bilan_text || '';
@@ -95,6 +115,9 @@ function fillForm(entry) {
 function syncBilan() {
   const state = form.querySelector('input[name=bilan_state]:checked')?.value;
   const rights = form.querySelector('input[name=bilan_rights]:checked')?.value;
+  const treaty = form.querySelector('input[name=kind]:checked')?.value === 'treaty';
+  $('[data-bilan-fieldset]').hidden = treaty;
+  $('[data-text-label]').textContent = treaty ? 'Texte original du traité' : 'Texte original de l\'action';
   $('[data-bilan]').hidden = state !== 'provided';
   $('[data-bilan-author]').hidden = !(state === 'exists' || (state === 'provided' && rights !== 'author'));
 }
@@ -107,6 +130,8 @@ function setCurrent(entry) {
   $('[data-save]').textContent = currentStatus === 'submitted' ? 'Enregistrer les modifications' : 'Enregistrer le brouillon';
   $('[data-submit]').hidden = currentStatus !== 'draft';
   $('[data-new]').hidden = !entry;
+  // Le type est fixé à la création : PR_API refuse de le changer.
+  for (const radio of form.querySelectorAll('input[name=kind]')) radio.disabled = Boolean(entry);
 }
 
 function showDuplicates(found) {
@@ -179,7 +204,7 @@ async function submit() {
     return;
   }
   setCurrent(out.data);
-  say('Action déposée dans l\'archive. Merci.');
+  say('Texte déposé dans l\'archive. Merci.');
   loadMine();
 }
 
@@ -227,7 +252,7 @@ async function showHistory(entry) {
   }
   box.append(list);
   for (const revision of out.data.revisions) {
-    box.append(el('p', 'rpa-help', `${revision.part === 'bilan' ? 'Bilan' : 'Action'}, version ${revision.revision} — ${fmtDate.format(new Date(revision.created_at))}`));
+    box.append(el('p', 'rpa-help', `${PART_LABELS[revision.part] || revision.part}, version ${revision.revision} — ${fmtDate.format(new Date(revision.created_at))}`));
     box.append(el('pre', null, revision.body));
   }
 }
@@ -236,7 +261,7 @@ function itemRow(entry) {
   const item = el('li', 'rpa-item');
   const head = el('div', 'rpa-item-head');
   const when = entry.historical_date ? ` · ${entry.historical_date}` : '';
-  head.append(el('span', 'rpa-item-title', `${entry.historical_country_name || 'Pays non renseigné'}${when}`),
+  head.append(el('span', 'rpa-item-title', `${KIND_LABELS[entry.kind] || 'Action'} — ${entry.historical_country_name || 'Pays non renseigné'}${when}`),
     el('span', 'rpa-badge', STATUS[entry.status] || entry.status));
   const actions = el('div', 'rpa-item-actions');
   const add = (label, handler) => {
@@ -250,7 +275,11 @@ function itemRow(entry) {
   if (entry.status === 'draft') add('Supprimer', () => withdraw(entry, false));
   if (entry.status === 'submitted') add('Retirer', () => withdraw(entry, false));
   if (entry.status === 'submitted' || entry.status === 'withdrawn' || entry.status === 'removed') add('Effacer les textes', () => withdraw(entry, true));
-  item.append(head, el('p', 'rpa-help', `Modifiée le ${fmtDate.format(new Date(entry.updated_at))}`), actions);
+  item.append(head, el('p', 'rpa-help', `Modifiée le ${fmtDate.format(new Date(entry.updated_at))}`));
+  if (entry.text_quarantined || entry.bilan_quarantined) {
+    item.append(el('p', 'rpa-batch-flag', `${entry.text_quarantined ? 'Ce texte' : 'Le bilan'} est à l'écart : un de ses auteurs a refusé sa conservation. Il sera effacé à l'échéance, sauf si cet auteur revient sur son refus.`));
+  }
+  item.append(actions);
   return item;
 }
 
@@ -322,6 +351,8 @@ async function batchSend(submit) {
   const rows = [...root.querySelectorAll('.rpa-batch-item')].filter((row) => row.querySelector('[data-include]').checked);
   if (!rows.length) { batchSay('Aucune action cochée.', true); return; }
   const items = rows.map((row) => ({
+    kind: common.kind,
+    written_on: common.written_on,
     historical_country_name: common.historical_country_name,
     historical_country_id: common.historical_country_id,
     historical_date: common.historical_date,
@@ -343,23 +374,78 @@ async function batchSend(submit) {
   loadMine();
 }
 
-// ── Registre : ce que j'autorise pour mes bilans ────────────────────────────
+// ── Registre : ce que j'autorise pour mes actions, mes bilans, mes traités ──
 
 function describeAnswer(answer) {
   const granted = PURPOSES.filter((name) => answer.purposes[name]).map((name) => PURPOSE_LABELS[name]);
-  return `${fmtDate.format(new Date(answer.answered_at))} — ${SCOPE_LABELS[answer.scope]} : ${granted.length ? granted.join(', ') : 'tout refusé'}`;
+  return `${fmtDate.format(new Date(answer.answered_at))} — ${SUBJECT_LABELS[answer.subject] || answer.subject}, ${SCOPE_LABELS[answer.scope]} : ${granted.length ? granted.join(', ') : 'tout refusé'}`;
+}
+
+function syncRegistrySubject() {
+  if (!registryData) return;
+  const fields = $('[data-registry-form]').elements;
+  const mine = registryData.current[fields.subject.value] || {};
+  const current = mine.future || mine.historical;
+  // Sans réponse pour ce type de texte : aucune case cochée, jamais celles d'un autre type.
+  for (const name of PURPOSES) fields[name].checked = Boolean(current && current.purposes[name]);
+}
+
+async function decideOne(request, purposes, button) {
+  const refuses = purposes.archive === false;
+  if (refuses && !window.confirm('Refuser la conservation de ce texte le retire aussitôt de la consultation et de tout traitement, puis l\'efface à l\'échéance. Continuer ?')) return;
+  button.disabled = true;
+  const out = await apiFetch('/api/rp-archive/decisions', { method: 'POST', body: JSON.stringify({ ref: request.ref, purposes }) });
+  const node = $('[data-registry-status]');
+  node.classList.toggle('is-error', !(out && out.success));
+  node.textContent = out && out.success ? 'Décision enregistrée pour ce texte.' : (out && out.error) || 'Enregistrement impossible pour le moment.';
+  if (out && out.success) loadRegistry(); else button.disabled = false;
+}
+
+function requestRow(request) {
+  const row = el('li', 'rpa-request');
+  const when = request.written_on ? `rédigé en ${request.written_on}` : 'date de rédaction inconnue';
+  const game = request.historical_date ? ` · ${request.historical_date}` : '';
+  row.append(el('span', 'rpa-item-title', `${PART_LABELS[request.part] || request.part} — ${request.historical_country_name || 'Pays non renseigné'}${game}`),
+    el('p', 'rpa-help', `${when}${request.text_provided ? '' : ' · texte non fourni'}`));
+  const actions = el('div', 'rpa-item-actions');
+  const add = (label, purposes) => {
+    const button = el('button', 'sig-btn sig-btn-ghost sig-btn-small', label);
+    button.type = 'button';
+    button.addEventListener('click', () => decideOne(request, purposes, button));
+    actions.append(button);
+  };
+  add('Autoriser sa conservation seulement', { archive: true, ai_classification: false, ai_training: false, model_publication: false });
+  add('Tout refuser pour ce texte', { archive: false, ai_classification: false, ai_training: false, model_publication: false });
+  row.append(actions);
+  return row;
 }
 
 function renderRegistry(data) {
+  registryData = data;
   const pending = $('[data-registry-pending]');
   pending.hidden = !data.pending;
   pending.textContent = data.pending
-    ? `${data.pending} bilan(s) dont vous êtes indiqué comme auteur attendent votre réponse. Sans réponse, rien n'est autorisé.` : '';
+    ? `${data.pending} texte(s) dont vous êtes indiqué comme auteur attendent votre réponse. Sans réponse, rien n'est autorisé. Répondez pour tous ci-dessous, ou texte par texte.` : '';
+  const requests = $('[data-registry-requests]');
+  requests.replaceChildren();
+  for (const request of data.requests || []) requests.append(requestRow(request));
+  $('[data-registry-quarantine]').hidden = !data.quarantined;
+  $('[data-registry-quarantine-text]').textContent = data.quarantined
+    ? `${data.quarantined} texte(s) sont à l'écart à la suite de votre refus : invisibles et hors de tout traitement, ils seront effacés au plus tard ${data.quarantine_days} jours après le refus. Autoriser de nouveau leur conservation les rétablit.` : '';
+  for (const node of root.querySelectorAll('[data-quarantine-days]')) node.textContent = String(data.quarantine_days);
   const history = $('[data-registry-history]');
   history.replaceChildren();
   for (const answer of [...data.history].reverse()) history.append(el('li', null, describeAnswer(answer)));
-  const current = data.current.future || data.current.historical;
-  if (current) for (const name of PURPOSES) $('[data-registry-form]').elements[name].checked = Boolean(current.purposes[name]);
+  syncRegistrySubject();
+}
+
+async function eraseRefused() {
+  if (!window.confirm('Effacer définitivement, maintenant, les textes mis à l\'écart à la suite de votre refus ? Cette action ne se défait pas.')) return;
+  const out = await apiFetch('/api/rp-archive/quarantine/erase', { method: 'POST' });
+  const node = $('[data-registry-status]');
+  node.classList.toggle('is-error', !(out && out.success));
+  node.textContent = out && out.success ? `${out.data.erased} texte(s) effacé(s).` : (out && out.error) || 'Effacement impossible pour le moment.';
+  if (out && out.success) loadRegistry();
 }
 
 async function loadRegistry() {
@@ -371,10 +457,11 @@ async function saveRegistry() {
   const fields = $('[data-registry-form]').elements;
   const node = $('[data-registry-status]');
   const refusesArchive = !fields.archive.checked;
-  if (refusesArchive && !window.confirm('Refuser la conservation retire le texte de vos bilans déjà déposés que cette réponse couvre. Continuer ?')) return;
+  if (refusesArchive && !window.confirm('Refuser la conservation retire aussitôt de la consultation et de tout traitement vos textes que cette réponse couvre, puis les efface à l\'échéance. Continuer ?')) return;
   const out = await apiFetch('/api/rp-archive/consent', {
     method: 'POST',
     body: JSON.stringify({
+      subject: fields.subject.value,
       scope: fields.scope.value,
       purposes: Object.fromEntries(PURPOSES.map((name) => [name, fields[name].checked])),
     }),
@@ -409,6 +496,8 @@ async function load() {
   $('[data-batch-submit]').addEventListener('click', () => batchSend(true));
   $('[data-batch-drafts]').addEventListener('click', () => batchSend(false));
   $('[data-registry-save]').addEventListener('click', saveRegistry);
+  $('[data-quarantine-erase]').addEventListener('click', eraseRefused);
+  for (const radio of root.querySelectorAll('[data-registry-form] input[name=subject]')) radio.addEventListener('change', syncRegistrySubject);
   loadMine();
   loadRegistry();
 }

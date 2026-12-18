@@ -18,7 +18,7 @@ async function show() {
     + 'display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;padding:.8rem 1rem;'
     + 'border-radius:8px;border:1px solid #c8922a;background:#17130c;color:#f3ead7;font:inherit';
   const text = document.createElement('span');
-  text.textContent = `${pending} bilan(s) que vous avez rédigés ont été déposés dans les archives RP. `;
+  text.textContent = `${pending} texte(s) dont vous êtes indiqué comme auteur (action, bilan ou traité) ont été déposés dans les archives RP. `;
   const link = document.createElement('a');
   link.href = '/archives-rp#autorisations';
   link.textContent = 'Dire ce que vous autorisez';
