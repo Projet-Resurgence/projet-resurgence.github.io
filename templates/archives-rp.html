@@ -2,7 +2,7 @@
 
 {% block head_extra %}
  <link rel="stylesheet" href="/styles/loyalty.css?v=1.4.0">
- <link rel="stylesheet" href="/styles/rp-archive.css?v=1.1.0">
+ <link rel="stylesheet" href="/styles/rp-archive.css?v=1.2.0">
 {% endblock %}
 
 {% block content %}
@@ -16,8 +16,17 @@
   <button type="button" class="sig-login" data-login hidden>Se connecter</button>
  </header>
 
+ <section class="v-shell rpa-panel" data-closed hidden>
+  <p class="rpa-pending" role="status">Les nouveaux dépôts ne sont pas encore ouverts. Vous pouvez toujours
+   consulter vos contributions, retirer une autorisation ou en demander l'effacement, et répondre pour les
+   textes dont vous êtes l'auteur.</p>
+ </section>
+
  <section class="v-shell rpa-panel" data-editor hidden aria-labelledby="rpa-form-title">
   <h2 id="rpa-form-title" class="sig-h2" data-form-title>Nouvelle contribution</h2>
+  <p class="rpa-help" data-consents-only hidden>Les nouveaux dépôts étant fermés, une contribution ne se modifie
+   que pour retirer une autorisation : décochez-la, puis enregistrez. Pour retirer ou effacer la contribution
+   entière, utilisez « Mes contributions ».</p>
   <form class="rpa-form" data-form novalidate>
    <fieldset class="rpa-fieldset" data-kind>
     <legend>Ce que vous déposez</legend>
@@ -46,7 +55,8 @@
      <input id="rpa-written" name="written_on" maxlength="10" placeholder="2024, 2024-03 ou 2024-03-15"
             pattern="\d{4}(-\d{2}(-\d{2})?)?" autocomplete="off">
      <p class="rpa-help">Quand le texte a réellement été écrit : l'année suffit. Laissez vide si vous ne
-      savez pas ; une date inconnue n'est couverte par aucune autorisation générale.</p>
+      savez pas ; une date inconnue n'est couverte que par une autorisation générale valant pour tous vos
+      textes, rédigés avant comme après.</p>
     </div>
     <div class="rpa-field">
      <label for="rpa-ref">Référence du message Discord <span class="rpa-optional">(facultatif)</span></label>
@@ -149,8 +159,10 @@
   <h2 id="rpa-registry-title" class="sig-h2">Mes actions, mes bilans, mes traités : ce que j'autorise</h2>
   <p class="rpa-help">Répondez ici une fois pour toutes vos actions, pour tous vos bilans ou pour tous vos
    traités, y compris ceux que quelqu'un d'autre a déposés. Tant que vous n'avez pas répondu, rien n'est
-   autorisé. Vous pouvez changer d'avis : chaque réponse est conservée, la dernière fait foi. Une décision
-   prise sur un texte précis l'emporte toujours quand elle restreint.</p>
+   autorisé. Vous pouvez changer d'avis : chaque réponse est conservée, la dernière fait foi. Un refus pour un
+   texte précis l'emporte toujours sur une autorisation générale. Un refus général l'emporte sur les autorisations
+   données avant lui texte par texte ; vous pouvez ensuite faire une exception explicite pour un texte précis,
+   qu'un nouveau refus général révoquera. Personne ne lève le refus d'un autre auteur.</p>
   <p class="rpa-pending" data-registry-pending hidden role="status"></p>
   <ul class="rpa-list" data-registry-requests></ul>
   <div class="rpa-pending" data-registry-quarantine hidden role="status">
@@ -176,9 +188,10 @@
     <label class="rpa-choice"><input type="radio" name="scope" value="historical"> Seulement ceux rédigés avant aujourd'hui</label>
     <label class="rpa-choice"><input type="radio" name="scope" value="future"> Seulement ceux qui seront rédigés après aujourd'hui</label>
     <p class="rpa-help">C'est la date de rédaction qui compte, pas la date du dépôt. Un texte dont la date de
-     rédaction est inconnue n'est couvert par aucune réponse générale : il lui faut une décision à part. Pour un
-     texte que vous avez écrit et qu'un autre a déposé, la date qu'il a indiquée ne suffit pas : elle compte quand
-     vous l'avez confirmée, ou quand le staff l'a attestée.</p>
+     rédaction est inconnue n'est couvert que par une réponse « tous, rédigés avant comme après » ; une réponse
+     limitée à une période demande une date établie. Pour un texte que vous avez écrit et qu'un autre a déposé,
+     la date qu'il a indiquée ne suffit pas : elle compte quand vous l'avez confirmée, ou quand le staff l'a
+     attestée.</p>
    </fieldset>
    <fieldset class="rpa-fieldset">
     <legend>J'autorise</legend>
@@ -210,5 +223,5 @@
 {% endblock %}
 
 {% block body_extra %}
- <script type="module" src="/styles/rp-archive.js?v=1.1.2"></script>
+ <script type="module" src="/styles/rp-archive.js?v=1.2.0"></script>
 {% endblock %}

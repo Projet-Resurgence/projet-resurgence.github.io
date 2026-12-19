@@ -48,3 +48,19 @@
 .rpa-pending { display: grid; gap: 0.6rem; justify-items: start; margin-bottom: 0.9rem; }
 .rpa-pending p { margin: 0; }
 .rpa-request { border: 1px solid var(--v-line-strong); border-radius: 8px; padding: 0.75rem 1rem; display: grid; gap: 0.5rem; }
+
+/* Après un lot, les cartes se distinguent par le début de leur texte. */
+.rpa-excerpt { margin: 0; color: var(--v-ink-soft); overflow-wrap: anywhere; line-height: 1.45; }
+
+/* Le design system dessine les cases à cocher rondes, marquées d'un point,
+   comme des boutons radio. Ici cases et radios se côtoient dans les mêmes
+   formulaires : une case est carrée, et cochée d'une coche. */
+.rpa-page input[type=checkbox] { border-radius: 4px; }
+.rpa-page input[type=checkbox]::before {
+  width: 12px; height: 12px; border-radius: 0;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+/* Dépôts fermés : les champs qu'on ne peut plus modifier doivent le montrer. */
+.rpa-field input:disabled, .rpa-input:disabled, .rpa-form textarea:disabled { opacity: 0.55; cursor: not-allowed; }
+.rpa-choice:has(input:disabled) { color: var(--v-ink-muted); }

@@ -8,6 +8,7 @@ const $ = (sel) => root.querySelector(sel);
 const form = $('[data-form]');
 const status = $('[data-status]');
 const fmtDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Paris' });
+const fmtDay = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'Europe/Paris' });
 const STATUS = {
   draft: 'Brouillon', submitted: 'Déposée', withdrawn: 'Retirée', erased: 'Effacée', removed: 'Écartée par le staff',
 };
@@ -31,6 +32,10 @@ const SCOPE_LABELS = { both: 'tous', historical: 'rédigés avant la réponse', 
 const BATCH_SEPARATOR = /^\s*={5,}\s*$/m;
 let currentId = null;
 let currentStatus = 'draft';
+// Interrupteur des nouveaux dépôts, tel que PR_API le rend avec « Mes
+// contributions ». C'est PR_API qui refuse (403 deposits_closed) : la page ne
+// fait que ne pas proposer ce qui serait refusé. Inconnu = fermé.
+let depositsOpen = false;
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -91,6 +96,9 @@ function readForm() {
   const data = new FormData(form);
   const fields = Object.fromEntries(data.entries());
   for (const box of form.querySelectorAll('input[type=checkbox]')) fields[box.name] = box.checked;
+  // Un champ désactivé n'entre pas dans FormData : le type, figé une fois la
+  // contribution créée, se lit sur le bouton coché (un traité restait « action »).
+  fields.kind = form.querySelector('input[name=kind]:checked')?.value || 'action';
   fields.historical_country_id = countryId(fields.historical_country_name || '');
   return collect(fields);
 }
@@ -135,6 +143,32 @@ function setCurrent(entry) {
   $('[data-new]').hidden = !entry;
   // Le type est fixé à la création : PR_API refuse de le changer.
   for (const radio of form.querySelectorAll('input[name=kind]')) radio.disabled = Boolean(entry);
+  syncDeposits();
+}
+
+// Dépôts fermés : pas de nouvelle contribution ni de lot ; une contribution
+// ouverte ne se modifie que pour retirer une autorisation.
+function syncDeposits() {
+  const closedOne = !depositsOpen && Boolean(currentId);
+  $('[data-closed]').hidden = depositsOpen;
+  $('[data-batch]').hidden = !depositsOpen;
+  $('[data-editor]').hidden = !depositsOpen && !currentId;
+  $('[data-consents-only]').hidden = !closedOne;
+  for (const field of form.querySelectorAll('input, textarea')) {
+    const consent = field.type === 'checkbox' && field.name.startsWith('consent_');
+    field.disabled = closedOne && !(consent && field.checked)
+      || (field.name === 'kind' && Boolean(currentId));
+  }
+  if (closedOne) {
+    $('[data-form-title]').textContent = 'Retirer une autorisation';
+    $('[data-save]').textContent = 'Retirer les autorisations décochées';
+    $('[data-submit]').hidden = true;
+    $('[data-preview]').hidden = true;
+    $('[data-new]').textContent = 'Fermer';
+  } else {
+    $('[data-preview]').hidden = false;
+    $('[data-new]').textContent = 'Nouvelle contribution';
+  }
 }
 
 function showDuplicates(found) {
@@ -165,7 +199,10 @@ async function contest(ref, button) {
 }
 
 async function save() {
-  const payload = readForm();
+  const full = readForm();
+  // Dépôts fermés : on ne renvoie que les autorisations, qui ne peuvent que
+  // se retirer (les cases encore cochées sont les seules modifiables).
+  const payload = !depositsOpen && currentId ? { consents: full.consents } : full;
   const out = await apiFetch(currentId ? `/api/rp-archive/entries/${encodeURIComponent(currentId)}` : '/api/rp-archive/entries', {
     method: currentId ? 'PUT' : 'POST', body: JSON.stringify(payload),
   });
@@ -176,7 +213,7 @@ async function save() {
   }
   setCurrent(out.data);
   showDuplicates(out.data.duplicates);
-  say(currentStatus === 'draft' ? 'Brouillon enregistré.' : 'Modifications enregistrées.');
+  say(!depositsOpen ? 'Autorisations enregistrées.' : currentStatus === 'draft' ? 'Brouillon enregistré.' : 'Modifications enregistrées.');
   loadMine();
   return out.data;
 }
@@ -215,6 +252,7 @@ function startNew() {
   form.reset();
   syncBilan();
   setCurrent(null);
+  $('[data-history]').hidden = true;
   showDuplicates(null);
   $('[data-preview-panel]').hidden = true;
   say('');
@@ -273,12 +311,21 @@ function itemRow(entry) {
     button.addEventListener('click', handler);
     actions.append(button);
   };
-  if (entry.status === 'draft' || entry.status === 'submitted') add(entry.status === 'draft' ? 'Reprendre' : 'Modifier', () => open(entry.id));
+  if (entry.status === 'draft' || entry.status === 'submitted') {
+    add(!depositsOpen ? 'Autorisations' : entry.status === 'draft' ? 'Reprendre' : 'Modifier', () => open(entry.id));
+  }
   if (entry.status !== 'draft') add('Historique', () => showHistory(entry));
   if (entry.status === 'draft') add('Supprimer', () => withdraw(entry, false));
   if (entry.status === 'submitted') add('Retirer', () => withdraw(entry, false));
   if (entry.status === 'submitted' || entry.status === 'withdrawn' || entry.status === 'removed') add('Effacer les textes', () => withdraw(entry, true));
-  item.append(head, el('p', 'rpa-help', `Modifiée le ${fmtDate.format(new Date(entry.updated_at))}`));
+  item.append(head);
+  // Après un lot, pays et statut ne suffisent pas : le début du texte, et ses dates.
+  if (entry.excerpt) item.append(el('p', 'rpa-excerpt', entry.excerpt));
+  const dates = [];
+  if (entry.written_on) dates.push(`rédigée en ${entry.written_on}`);
+  dates.push(entry.submitted_at ? `déposée le ${fmtDay.format(new Date(entry.submitted_at))}` : `créée le ${fmtDay.format(new Date(entry.created_at))}`);
+  dates.push(`modifiée le ${fmtDate.format(new Date(entry.updated_at))}`);
+  item.append(el('p', 'rpa-help', dates.join(' · ').replace(/^./, (c) => c.toUpperCase())));
   if (entry.text_quarantined || entry.bilan_quarantined) {
     item.append(el('p', 'rpa-batch-flag', `${entry.text_quarantined ? 'Ce texte' : 'Le bilan'} est à l'écart : un de ses auteurs a refusé sa conservation. Il sera effacé à l'échéance, sauf si cet auteur revient sur son refus.`));
   }
@@ -291,6 +338,8 @@ async function loadMine() {
   const list = $('[data-list]');
   list.replaceChildren();
   const entries = (out && out.success && out.data.entries) || [];
+  depositsOpen = Boolean(out && out.success && out.data.deposits_open);
+  syncDeposits();
   for (const entry of entries) list.append(itemRow(entry));
   $('[data-empty]').hidden = entries.length > 0;
   if (out && !out.success) say(out.error || 'Vos contributions ne peuvent pas être affichées pour le moment.', true);
@@ -484,7 +533,8 @@ function refusedRow(text) {
 }
 
 // I6 — un texte à l'écart à la suite de SON refus : l'auteur doit pouvoir y
-// revenir avant l'échéance. Un refus général ne se lève pas texte par texte.
+// revenir avant l'échéance. Sous un refus général, c'est une exception
+// explicite pour ce seul texte (D5), qu'un nouveau refus général révoquera.
 function setAsideRow(text) {
   const row = el('li', 'rpa-request');
   const game = text.historical_date ? ` · ${text.historical_date}` : '';
@@ -492,16 +542,19 @@ function setAsideRow(text) {
     el('p', 'rpa-help', `effacé au plus tard le ${fmtDate.format(new Date(text.expires_at))}`));
   if (text.restorable) {
     const actions = el('div', 'rpa-item-actions');
-    const button = el('button', 'sig-btn sig-btn-ghost sig-btn-small', 'Rétablir sa conservation');
+    const exception = text.general_refusal && !text.individual_refusal;
+    const button = el('button', 'sig-btn sig-btn-ghost sig-btn-small', exception ? 'Faire une exception pour ce texte' : 'Rétablir sa conservation');
     button.type = 'button';
     button.addEventListener('click', () => {
-      if (!window.confirm('Rétablir la conservation de ce texte ? Ses autres usages restent refusés.')) return;
+      const question = exception
+        ? 'Votre refus général reste en vigueur pour vos autres textes. Autoriser la conservation de ce seul texte ? Ses autres usages restent refusés, et un nouveau refus général révoquera cette exception.'
+        : 'Rétablir la conservation de ce texte ? Ses autres usages restent refusés.';
+      if (!window.confirm(question)) return;
       decideOne(text, { archive: true }, button);
     });
     actions.append(button);
     row.append(actions);
-  } else if (text.general_refusal) {
-    row.append(el('p', 'rpa-help', 'Écarté par votre réponse générale : changez-la ci-dessous pour le rétablir.'));
+    if (exception) row.append(el('p', 'rpa-help', 'Écarté par votre réponse générale.'));
   }
   return row;
 }
@@ -581,7 +634,7 @@ async function load() {
     return;
   }
   $('[data-staff-right]').hidden = !(user.is_staff || user.is_admin);
-  $('[data-editor]').hidden = false;
+  // L'éditeur et le lot n'apparaissent qu'une fois l'interrupteur connu (loadMine).
   $('[data-mine]').hidden = false;
   form.addEventListener('change', syncBilan);
   form.addEventListener('submit', (event) => event.preventDefault());
@@ -589,7 +642,6 @@ async function load() {
   $('[data-preview]').addEventListener('click', preview);
   $('[data-submit]').addEventListener('click', submit);
   $('[data-new]').addEventListener('click', startNew);
-  $('[data-batch]').hidden = false;
   $('[data-registry]').hidden = false;
   $('[data-batch-form]').addEventListener('submit', (event) => event.preventDefault());
   $('[data-registry-form]').addEventListener('submit', (event) => event.preventDefault());
