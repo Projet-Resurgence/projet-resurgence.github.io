@@ -341,6 +341,38 @@ def api_erase_refused():
     return _relay("POST", "/rp-archive/me/quarantine/erase")
 
 
+@rp_archive_bp.route("/api/rp-archive/dates", methods=["POST"])
+@require_auth
+def api_confirm_date():
+    """Un auteur confirme la date à laquelle IL a rédigé une partie : elle vaut
+    pour son propre accord (décision du 19/12/2026, I2). Seuls `ref`, `part`
+    et `written_on` partent, et `ref` est vérifié."""
+    body = _json_body()
+    if body is None:
+        return _no_store({"success": False, "error": "Corps JSON attendu."}, 400)
+    ref = body.get("ref")
+    if not isinstance(ref, str) or not _ENTRY_ID.match(ref):
+        return _bad_id()
+    return _relay("POST", "/rp-archive/me/dates",
+                  json={"ref": ref, "part": body.get("part"), "written_on": body.get("written_on")})
+
+
+@rp_archive_bp.route("/api/rp-archive/refused-texts", methods=["GET"])
+@require_auth
+def api_refused_texts():
+    """Les textes effacés à la suite de MES refus, qui ne peuvent être redéposés
+    tant que je ne les ai pas réautorisés (I8). Jamais le texte."""
+    return _relay("GET", "/rp-archive/me/refused-texts")
+
+
+@rp_archive_bp.route("/api/rp-archive/refused-texts/<int:row_id>/reauthorise", methods=["POST"])
+@require_auth
+def api_reauthorise_refused(row_id):
+    """Réautorisation explicite par la personne qui refusait (I8). Aucun champ
+    du navigateur n'est transmis ; l'identifiant est un entier."""
+    return _relay("POST", f"/rp-archive/me/refused-texts/{int(row_id)}/reauthorise")
+
+
 @rp_archive_bp.route("/api/rp-archive/consent-requests", methods=["GET"])
 @require_auth
 def api_consent_requests():

@@ -157,20 +157,27 @@
    <p data-registry-quarantine-text></p>
    <button type="button" class="sig-btn sig-btn-ghost sig-btn-small" data-quarantine-erase>Les effacer définitivement maintenant</button>
   </div>
+  <div class="rpa-pending" data-refused hidden>
+   <p>Textes effacés à la suite de votre refus. Personne ne peut les déposer de nouveau tant que vous ne les
+    avez pas réautorisés ; réautoriser ne permet aucun usage, le nouveau dépôt suivra les règles ordinaires.</p>
+   <ul class="rpa-list" data-refused-list></ul>
+  </div>
   <form class="rpa-form" data-registry-form novalidate>
    <fieldset class="rpa-fieldset">
     <legend>Cette réponse concerne</legend>
-    <label class="rpa-choice"><input type="radio" name="subject" value="actions" checked> Mes actions RP</label>
+    <label class="rpa-choice"><input type="radio" name="subject" value="actions" required> Mes actions RP</label>
     <label class="rpa-choice"><input type="radio" name="subject" value="bilans"> Les bilans que j'ai rédigés</label>
     <label class="rpa-choice"><input type="radio" name="subject" value="treaties"> Les traités RP que j'ai écrits ou co-écrits</label>
    </fieldset>
    <fieldset class="rpa-fieldset">
     <legend>Elle vaut pour</legend>
-    <label class="rpa-choice"><input type="radio" name="scope" value="both" checked> Tous, rédigés avant comme après aujourd'hui</label>
+    <label class="rpa-choice"><input type="radio" name="scope" value="both" required> Tous, rédigés avant comme après aujourd'hui</label>
     <label class="rpa-choice"><input type="radio" name="scope" value="historical"> Seulement ceux rédigés avant aujourd'hui</label>
     <label class="rpa-choice"><input type="radio" name="scope" value="future"> Seulement ceux qui seront rédigés après aujourd'hui</label>
     <p class="rpa-help">C'est la date de rédaction qui compte, pas la date du dépôt. Un texte dont la date de
-     rédaction est inconnue n'est couvert par aucune réponse générale : il lui faut une décision à part.</p>
+     rédaction est inconnue n'est couvert par aucune réponse générale : il lui faut une décision à part. Pour un
+     texte que vous avez écrit et qu'un autre a déposé, la date qu'il a indiquée ne suffit pas : elle compte quand
+     vous l'avez confirmée, ou quand le staff l'a attestée.</p>
    </fieldset>
    <fieldset class="rpa-fieldset">
     <legend>J'autorise</legend>

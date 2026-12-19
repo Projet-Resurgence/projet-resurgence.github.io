@@ -401,9 +401,32 @@ async function decideOne(request, purposes, button) {
   if (out && out.success) loadRegistry(); else button.disabled = false;
 }
 
+async function confirmDate(request, input, button) {
+  const node = $('[data-registry-status]');
+  const value = input.value.trim();
+  if (!/^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$/.test(value)) {
+    node.classList.add('is-error');
+    node.textContent = 'Indiquez la date de rédaction sous la forme AAAA, AAAA-MM ou AAAA-MM-JJ.';
+    return;
+  }
+  button.disabled = true;
+  const out = await apiFetch('/api/rp-archive/dates', { method: 'POST', body: JSON.stringify({ ref: request.ref, part: request.part, written_on: value }) });
+  node.classList.toggle('is-error', !(out && out.success));
+  node.textContent = out && out.success ? 'Date de rédaction confirmée.' : (out && out.error) || 'Enregistrement impossible pour le moment.';
+  if (out && out.success) loadRegistry(); else button.disabled = false;
+}
+
+// La date que le déposant a indiquée ne vaut pas pour votre accord : seule
+// celle que vous confirmez, ou que le staff atteste, compte (I2).
+function dateLine(request) {
+  if (request.date_basis === 'author') return `date de rédaction confirmée par vous : ${request.written_on_for_you}`;
+  if (request.date_basis === 'staff') return `date de rédaction attestée par le staff : ${request.written_on_for_you}`;
+  return request.written_on ? `date indiquée par le déposant : ${request.written_on}, à confirmer` : 'date de rédaction inconnue';
+}
+
 function requestRow(request) {
   const row = el('li', 'rpa-request');
-  const when = request.written_on ? `rédigé en ${request.written_on}` : 'date de rédaction inconnue';
+  const when = dateLine(request);
   const game = request.historical_date ? ` · ${request.historical_date}` : '';
   row.append(el('span', 'rpa-item-title', `${PART_LABELS[request.part] || request.part} — ${request.historical_country_name || 'Pays non renseigné'}${game}`),
     el('p', 'rpa-help', `${when}${request.text_provided ? '' : ' · texte non fourni'}`));
@@ -417,7 +440,50 @@ function requestRow(request) {
   add('Autoriser sa conservation seulement', { archive: true, ai_classification: false, ai_training: false, model_publication: false });
   add('Tout refuser pour ce texte', { archive: false, ai_classification: false, ai_training: false, model_publication: false });
   row.append(actions);
+  if (!request.date_basis) {
+    const dating = el('div', 'rpa-item-actions');
+    const input = el('input', 'rpa-input rpa-input-short');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.placeholder = 'AAAA-MM';
+    input.setAttribute('aria-label', 'Date à laquelle vous avez rédigé ce texte');
+    const button = el('button', 'sig-btn sig-btn-ghost sig-btn-small', 'Confirmer la date de rédaction');
+    button.type = 'button';
+    button.addEventListener('click', () => confirmDate(request, input, button));
+    dating.append(input, button);
+    row.append(dating);
+  }
   return row;
+}
+
+function refusedRow(text) {
+  const row = el('li', 'rpa-request');
+  const game = text.historical_date ? ` · ${text.historical_date}` : '';
+  row.append(el('span', 'rpa-item-title', `${PART_LABELS[text.part] || text.part} — ${text.historical_country_name || 'Pays non renseigné'}${game}`));
+  if (text.reauthorised_at) {
+    row.append(el('p', 'rpa-help', `réautorisé le ${fmtDate.format(new Date(text.reauthorised_at))}`));
+    return row;
+  }
+  row.append(el('p', 'rpa-help', `effacé le ${fmtDate.format(new Date(text.erased_at))}`));
+  const button = el('button', 'sig-btn sig-btn-ghost sig-btn-small', 'Réautoriser son dépôt');
+  button.type = 'button';
+  button.addEventListener('click', async () => {
+    if (!window.confirm('Réautoriser ce texte permet à quelqu\'un de le déposer de nouveau. Aucun usage n\'est autorisé pour autant. Continuer ?')) return;
+    button.disabled = true;
+    const out = await apiFetch(`/api/rp-archive/refused-texts/${encodeURIComponent(text.id)}/reauthorise`, { method: 'POST' });
+    const node = $('[data-registry-status]');
+    node.classList.toggle('is-error', !(out && out.success));
+    node.textContent = out && out.success ? 'Texte réautorisé.' : (out && out.error) || 'Enregistrement impossible pour le moment.';
+    if (out && out.success) renderRefused(out.data); else button.disabled = false;
+  });
+  row.append(button);
+  return row;
+}
+
+function renderRefused(data) {
+  const texts = (data && data.texts) || [];
+  $('[data-refused]').hidden = !texts.length;
+  $('[data-refused-list]').replaceChildren(...texts.map(refusedRow));
 }
 
 function renderRegistry(data) {
@@ -451,11 +517,19 @@ async function eraseRefused() {
 async function loadRegistry() {
   const out = await apiFetch('/api/rp-archive/consent');
   if (out && out.success) renderRegistry(out.data);
+  const refused = await apiFetch('/api/rp-archive/refused-texts');
+  if (refused && refused.success) renderRefused(refused.data);
 }
 
 async function saveRegistry() {
   const fields = $('[data-registry-form]').elements;
   const node = $('[data-registry-status]');
+  // Rien n'est choisi d'avance : ni le type de textes, ni la portée.
+  if (!fields.subject.value || !fields.scope.value) {
+    node.classList.add('is-error');
+    node.textContent = 'Choisissez les textes que cette réponse concerne, et pour quelle période.';
+    return;
+  }
   const refusesArchive = !fields.archive.checked;
   if (refusesArchive && !window.confirm('Refuser la conservation retire aussitôt de la consultation et de tout traitement vos textes que cette réponse couvre, puis les efface à l\'échéance. Continuer ?')) return;
   const out = await apiFetch('/api/rp-archive/consent', {
