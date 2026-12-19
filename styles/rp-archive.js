@@ -42,6 +42,9 @@ function el(tag, cls, text) {
 function say(message, isError = false) {
   status.textContent = message || '';
   status.classList.toggle('is-error', Boolean(isError));
+  // Le message doit se voir là où l'on a cliqué (liste, lot, doublon) : sans
+  // bouger la page s'il est déjà à l'écran.
+  if (message && typeof status.scrollIntoView === 'function') status.scrollIntoView({ block: 'nearest' });
 }
 
 function countryId(name) {
@@ -480,6 +483,29 @@ function refusedRow(text) {
   return row;
 }
 
+// I6 — un texte à l'écart à la suite de SON refus : l'auteur doit pouvoir y
+// revenir avant l'échéance. Un refus général ne se lève pas texte par texte.
+function setAsideRow(text) {
+  const row = el('li', 'rpa-request');
+  const game = text.historical_date ? ` · ${text.historical_date}` : '';
+  row.append(el('span', 'rpa-item-title', `${PART_LABELS[text.part] || text.part} — ${text.historical_country_name || 'Pays non renseigné'}${game}`),
+    el('p', 'rpa-help', `effacé au plus tard le ${fmtDate.format(new Date(text.expires_at))}`));
+  if (text.restorable) {
+    const actions = el('div', 'rpa-item-actions');
+    const button = el('button', 'sig-btn sig-btn-ghost sig-btn-small', 'Rétablir sa conservation');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      if (!window.confirm('Rétablir la conservation de ce texte ? Ses autres usages restent refusés.')) return;
+      decideOne(text, { archive: true }, button);
+    });
+    actions.append(button);
+    row.append(actions);
+  } else if (text.general_refusal) {
+    row.append(el('p', 'rpa-help', 'Écarté par votre réponse générale : changez-la ci-dessous pour le rétablir.'));
+  }
+  return row;
+}
+
 function renderRefused(data) {
   const texts = (data && data.texts) || [];
   $('[data-refused]').hidden = !texts.length;
@@ -497,7 +523,8 @@ function renderRegistry(data) {
   for (const request of data.requests || []) requests.append(requestRow(request));
   $('[data-registry-quarantine]').hidden = !data.quarantined;
   $('[data-registry-quarantine-text]').textContent = data.quarantined
-    ? `${data.quarantined} texte(s) sont à l'écart à la suite de votre refus : invisibles et hors de tout traitement, ils seront effacés au plus tard ${data.quarantine_days} jours après le refus. Autoriser de nouveau leur conservation les rétablit.` : '';
+    ? `${data.quarantined} texte(s) sont à l'écart à la suite de votre refus : invisibles et hors de tout traitement, ils seront effacés au plus tard ${data.quarantine_days} jours après le refus. Vous pouvez revenir sur ce refus d'ici là.` : '';
+  $('[data-registry-quarantine-list]').replaceChildren(...(data.quarantined_texts || []).map(setAsideRow));
   for (const node of root.querySelectorAll('[data-quarantine-days]')) node.textContent = String(data.quarantine_days);
   const history = $('[data-registry-history]');
   history.replaceChildren();

@@ -18,7 +18,6 @@
 
  <section class="v-shell rpa-panel" data-editor hidden aria-labelledby="rpa-form-title">
   <h2 id="rpa-form-title" class="sig-h2" data-form-title>Nouvelle contribution</h2>
-  <p class="rpa-status" data-status role="status" aria-live="polite"></p>
   <form class="rpa-form" data-form novalidate>
    <fieldset class="rpa-fieldset" data-kind>
     <legend>Ce que vous déposez</legend>
@@ -112,6 +111,7 @@
    </div>
   </form>
 
+  <p class="rpa-status" data-status role="status" aria-live="polite"></p>
   <div class="rpa-duplicate" data-duplicate hidden role="alert"></div>
 
   <section class="rpa-preview" data-preview-panel hidden aria-labelledby="rpa-preview-title">
@@ -155,6 +155,7 @@
   <ul class="rpa-list" data-registry-requests></ul>
   <div class="rpa-pending" data-registry-quarantine hidden role="status">
    <p data-registry-quarantine-text></p>
+   <ul class="rpa-list" data-registry-quarantine-list></ul>
    <button type="button" class="sig-btn sig-btn-ghost sig-btn-small" data-quarantine-erase>Les effacer définitivement maintenant</button>
   </div>
   <div class="rpa-pending" data-refused hidden>
@@ -209,5 +210,5 @@
 {% endblock %}
 
 {% block body_extra %}
- <script type="module" src="/styles/rp-archive.js?v=1.1.1"></script>
+ <script type="module" src="/styles/rp-archive.js?v=1.1.2"></script>
 {% endblock %}
