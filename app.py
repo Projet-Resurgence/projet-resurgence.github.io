@@ -47,6 +47,7 @@ from auth_guard import (
 )
 from content_api import content_bp, render_space
 from loyalty_api import loyalty_bp
+from rp_archive_api import rp_archive_bp
 from link_preview import link_preview_bp
 from pr_api_service_auth import service_auth_headers
 
@@ -54,6 +55,7 @@ app = Flask(__name__, static_folder=None)
 app.config["SECRET_KEY"] = SECRET_KEY
 app.register_blueprint(content_bp)
 app.register_blueprint(loyalty_bp)
+app.register_blueprint(rp_archive_bp)
 app.register_blueprint(link_preview_bp)
 from applications import applications_bp  # noqa: E402
 from onboarding import onboarding_bp  # noqa: E402
@@ -72,6 +74,7 @@ _PRIVATE_FILES = {
     "content_api.py",
     "content_markdown.py",
     "loyalty_api.py",
+    "rp_archive_api.py",
     "onboarding.py",
     "link_preview.py",
     "bot_commands.py",

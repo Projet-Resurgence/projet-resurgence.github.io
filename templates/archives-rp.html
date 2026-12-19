@@ -1,0 +1,227 @@
+{% extends "_vitrine_base.html" %}
+
+{% block head_extra %}
+ <link rel="stylesheet" href="/styles/loyalty.css?v=1.4.0">
+ <link rel="stylesheet" href="/styles/rp-archive.css?v=1.2.0">
+{% endblock %}
+
+{% block content %}
+<div class="sig-page rpa-page" data-max-body="{{ max_body }}">
+ <header class="sig-hero v-shell">
+  <p class="sig-kicker">Archives RP</p>
+  <h1 class="sig-title">Déposer une action ou un traité</h1>
+  <p class="sig-lede">Collez ici le texte d'une action RP ou d'un traité RP que <strong>vous</strong> avez écrit,
+   pour qu'il reste dans la mémoire de Résurgence. Rien n'est récupéré sur Discord : seul ce que vous déposez
+   vous-même entre dans l'archive, et vous choisissez ce qu'on a le droit d'en faire.</p>
+  <button type="button" class="sig-login" data-login hidden>Se connecter</button>
+ </header>
+
+ <section class="v-shell rpa-panel" data-closed hidden>
+  <p class="rpa-pending" role="status">Les nouveaux dépôts ne sont pas encore ouverts. Vous pouvez toujours
+   consulter vos contributions, retirer une autorisation ou en demander l'effacement, et répondre pour les
+   textes dont vous êtes l'auteur.</p>
+ </section>
+
+ <section class="v-shell rpa-panel" data-editor hidden aria-labelledby="rpa-form-title">
+  <h2 id="rpa-form-title" class="sig-h2" data-form-title>Nouvelle contribution</h2>
+  <p class="rpa-help" data-consents-only hidden>Les nouveaux dépôts étant fermés, une contribution ne se modifie
+   que pour retirer une autorisation : décochez-la, puis enregistrez. Pour retirer ou effacer la contribution
+   entière, utilisez « Mes contributions ».</p>
+  <form class="rpa-form" data-form novalidate>
+   <fieldset class="rpa-fieldset" data-kind>
+    <legend>Ce que vous déposez</legend>
+    <label class="rpa-choice"><input type="radio" name="kind" value="action" checked> Une action RP, et son bilan s'il y en a un</label>
+    <label class="rpa-choice"><input type="radio" name="kind" value="treaty"> Un traité RP</label>
+    <p class="rpa-help">Le type ne se change plus une fois le brouillon créé.</p>
+   </fieldset>
+   <div class="rpa-field">
+    <label for="rpa-country">Pays auquel le texte se rapporte</label>
+    <input id="rpa-country" name="historical_country_name" list="rpa-countries" maxlength="160" required
+           autocomplete="off">
+    <datalist id="rpa-countries">
+     {% for country in countries %}<option value="{{ country.name }}" data-id="{{ country.id }}"></option>
+     {% endfor %}
+    </datalist>
+    <p class="rpa-help">Le pays de l'époque, même si vous ne le jouez plus ou s'il n'existe plus :
+     saisissez alors simplement son nom.</p>
+   </div>
+   <div class="rpa-row">
+    <div class="rpa-field">
+     <label for="rpa-date">Date en jeu (RP) <span class="rpa-optional">(facultatif)</span></label>
+     <input id="rpa-date" name="historical_date" maxlength="60" placeholder="ex. printemps 2289">
+    </div>
+    <div class="rpa-field">
+     <label for="rpa-written">Date réelle de rédaction <span class="rpa-optional">(facultatif)</span></label>
+     <input id="rpa-written" name="written_on" maxlength="10" placeholder="2024, 2024-03 ou 2024-03-15"
+            pattern="\d{4}(-\d{2}(-\d{2})?)?" autocomplete="off">
+     <p class="rpa-help">Quand le texte a réellement été écrit : l'année suffit. Laissez vide si vous ne
+      savez pas ; une date inconnue n'est couverte que par une autorisation générale valant pour tous vos
+      textes, rédigés avant comme après.</p>
+    </div>
+    <div class="rpa-field">
+     <label for="rpa-ref">Référence du message Discord <span class="rpa-optional">(facultatif)</span></label>
+     <input id="rpa-ref" name="discord_reference" maxlength="200" inputmode="url">
+     <p class="rpa-help">Gardée comme simple référence. Le site n'ouvre jamais ce lien.</p>
+    </div>
+   </div>
+   <div class="rpa-field">
+    <label for="rpa-action" data-text-label>Texte original de l'action</label>
+    <textarea id="rpa-action" name="action_text" rows="14" maxlength="{{ max_body }}" required></textarea>
+    <p class="rpa-help">La mise en forme Discord est comprise (gras, italique, titres, listes, citations).</p>
+   </div>
+   <div class="rpa-field">
+    <label for="rpa-coauthors">Autres auteurs de ce texte <span class="rpa-optional">(un nom par ligne, facultatif)</span></label>
+    <textarea id="rpa-coauthors" name="co_authors" rows="3" maxlength="1600"></textarea>
+    <p class="rpa-help">Pour un traité ou une action co-écrits. Votre dépôt ne vaut pas pour eux : chacun
+     devra donner sa propre autorisation, et tant qu'il en manque une le texte n'entre dans aucun traitement.</p>
+   </div>
+
+   <fieldset class="rpa-fieldset" data-bilan-fieldset>
+    <legend>Bilan de cette action</legend>
+    <label class="rpa-choice"><input type="radio" name="bilan_state" value="unknown" checked> Je ne sais pas</label>
+    <label class="rpa-choice"><input type="radio" name="bilan_state" value="none"> Il n'y a pas eu de bilan</label>
+    <label class="rpa-choice"><input type="radio" name="bilan_state" value="exists"> Il y a eu un bilan, je n'en fournis pas le texte</label>
+    <label class="rpa-choice"><input type="radio" name="bilan_state" value="provided"> Je fournis le texte du bilan</label>
+    <div class="rpa-bilan" data-bilan hidden>
+     <p class="rpa-help">Un bilan appartient à la personne qui l'a rédigé. Ne le déposez que si c'est vous,
+      ou si vous êtes membre du staff.</p>
+     <label class="rpa-choice"><input type="radio" name="bilan_rights" value="author"> J'ai rédigé ce bilan</label>
+     <label class="rpa-choice" data-staff-right hidden><input type="radio" name="bilan_rights" value="staff"> Je le dépose en tant que membre du staff</label>
+     <label for="rpa-bilan-text" class="rpa-sublabel">Texte du bilan</label>
+     <textarea id="rpa-bilan-text" name="bilan_text" rows="8" maxlength="{{ max_body }}"></textarea>
+     <label for="rpa-bilan-written" class="rpa-sublabel">Date réelle de rédaction du bilan <span class="rpa-optional">(facultatif)</span></label>
+     <input id="rpa-bilan-written" class="rpa-input" name="bilan_written_on" maxlength="10"
+            placeholder="2024, 2024-03 ou 2024-03-15" pattern="\d{4}(-\d{2}(-\d{2})?)?" autocomplete="off">
+    </div>
+    <div class="rpa-field" data-bilan-author hidden>
+     <label for="rpa-bilan-author">Membre du staff qui a rédigé ce bilan <span class="rpa-optional">(si vous le savez)</span></label>
+     <input id="rpa-bilan-author" name="bilan_author_name" maxlength="128" autocomplete="off">
+     <p class="rpa-help">Son autorisation lui sera demandée. Tant qu'il n'a pas répondu, le texte du bilan
+      n'entre dans aucun traitement.</p>
+    </div>
+   </fieldset>
+
+   <fieldset class="rpa-fieldset">
+    <legend>Ce que vous autorisez</legend>
+    <label class="rpa-choice"><input type="checkbox" name="authorship_declared"> Je déclare avoir écrit ce texte, seul ou avec les auteurs nommés plus haut. <span class="rpa-required">Nécessaire au dépôt.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_archive"> J'accepte que ce texte soit conservé dans l'archive interne de Résurgence. <span class="rpa-required">Nécessaire au dépôt.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_public_display"> J'accepte qu'il puisse être affiché publiquement sur le site. <span class="rpa-optional">Facultatif.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_ai_classification"> J'accepte qu'il puisse être classé et résumé par une IA (classement, entités, chronologie, recherche). <span class="rpa-optional">Facultatif.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_ai_training"> J'accepte qu'il puisse servir à entraîner un modèle d'IA. <span class="rpa-optional">Facultatif.</span></label>
+    <label class="rpa-choice"><input type="checkbox" name="consent_model_publication"> J'accepte qu'un modèle entraîné avec ce texte puisse être publié. <span class="rpa-optional">Facultatif.</span></label>
+    <p class="rpa-help">Aucun de ces traitements n'existe aujourd'hui. Une case non cochée est un refus.</p>
+    <p class="rpa-help">Chaque autorisation se retire séparément, à tout moment, depuis « Mes contributions ».</p>
+   </fieldset>
+
+   <div class="rpa-actions">
+    <button type="button" class="sig-btn sig-btn-ghost" data-save>Enregistrer le brouillon</button>
+    <button type="button" class="sig-btn sig-btn-ghost" data-preview>Prévisualiser</button>
+    <button type="button" class="sig-btn" data-submit>Déposer dans l'archive</button>
+    <button type="button" class="sig-btn sig-btn-ghost" data-new hidden>Nouvelle contribution</button>
+   </div>
+  </form>
+
+  <p class="rpa-status" data-status role="status" aria-live="polite"></p>
+  <div class="rpa-duplicate" data-duplicate hidden role="alert"></div>
+
+  <section class="rpa-preview" data-preview-panel hidden aria-labelledby="rpa-preview-title">
+   <h3 id="rpa-preview-title" class="sig-h2">Prévisualisation</h3>
+   <article class="rpa-rendered" data-preview-action></article>
+   <div data-preview-bilan-wrap hidden>
+    <h4>Bilan</h4>
+    <article class="rpa-rendered" data-preview-bilan></article>
+   </div>
+  </section>
+ </section>
+
+ <section class="v-shell rpa-panel" data-batch hidden aria-labelledby="rpa-batch-title">
+  <h2 id="rpa-batch-title" class="sig-h2">Importer plusieurs actions ou traités</h2>
+  <p class="rpa-help">Pour reprendre un historique : collez jusqu'à {{ batch_max }} textes, séparés par une ligne
+   ne contenant que <code>=====</code>. Le type (action ou traité), le pays, la date de rédaction, la
+   déclaration d'auteur et les autorisations choisis dans le formulaire ci-dessus s'appliquent à tous.
+   Les bilans et les co-auteurs s'ajoutent ensuite, texte par texte.</p>
+  <form class="rpa-form" data-batch-form novalidate>
+   <div class="rpa-field">
+    <label for="rpa-batch-text">Textes, séparés par une ligne <code>=====</code></label>
+    <textarea id="rpa-batch-text" name="batch_text" rows="12"></textarea>
+   </div>
+   <div class="rpa-actions">
+    <button type="button" class="sig-btn sig-btn-ghost" data-batch-preview>Prévisualiser le lot</button>
+    <button type="button" class="sig-btn" data-batch-submit hidden>Déposer les textes cochés</button>
+    <button type="button" class="sig-btn sig-btn-ghost" data-batch-drafts hidden>Les enregistrer en brouillons</button>
+   </div>
+  </form>
+  <p class="rpa-status" data-batch-status role="status" aria-live="polite"></p>
+  <ol class="rpa-list rpa-batch-list" data-batch-list></ol>
+ </section>
+
+ <section class="v-shell rpa-panel" id="autorisations" data-registry hidden aria-labelledby="rpa-registry-title">
+  <h2 id="rpa-registry-title" class="sig-h2">Mes actions, mes bilans, mes traités : ce que j'autorise</h2>
+  <p class="rpa-help">Répondez ici une fois pour toutes vos actions, pour tous vos bilans ou pour tous vos
+   traités, y compris ceux que quelqu'un d'autre a déposés. Tant que vous n'avez pas répondu, rien n'est
+   autorisé. Vous pouvez changer d'avis : chaque réponse est conservée, la dernière fait foi. Un refus pour un
+   texte précis l'emporte toujours sur une autorisation générale. Un refus général l'emporte sur les autorisations
+   données avant lui texte par texte ; vous pouvez ensuite faire une exception explicite pour un texte précis,
+   qu'un nouveau refus général révoquera. Personne ne lève le refus d'un autre auteur.</p>
+  <p class="rpa-pending" data-registry-pending hidden role="status"></p>
+  <ul class="rpa-list" data-registry-requests></ul>
+  <div class="rpa-pending" data-registry-quarantine hidden role="status">
+   <p data-registry-quarantine-text></p>
+   <ul class="rpa-list" data-registry-quarantine-list></ul>
+   <button type="button" class="sig-btn sig-btn-ghost sig-btn-small" data-quarantine-erase>Les effacer définitivement maintenant</button>
+  </div>
+  <div class="rpa-pending" data-refused hidden>
+   <p>Textes effacés à la suite de votre refus. Personne ne peut les déposer de nouveau tant que vous ne les
+    avez pas réautorisés ; réautoriser ne permet aucun usage, le nouveau dépôt suivra les règles ordinaires.</p>
+   <ul class="rpa-list" data-refused-list></ul>
+  </div>
+  <form class="rpa-form" data-registry-form novalidate>
+   <fieldset class="rpa-fieldset">
+    <legend>Cette réponse concerne</legend>
+    <label class="rpa-choice"><input type="radio" name="subject" value="actions" required> Mes actions RP</label>
+    <label class="rpa-choice"><input type="radio" name="subject" value="bilans"> Les bilans que j'ai rédigés</label>
+    <label class="rpa-choice"><input type="radio" name="subject" value="treaties"> Les traités RP que j'ai écrits ou co-écrits</label>
+   </fieldset>
+   <fieldset class="rpa-fieldset">
+    <legend>Elle vaut pour</legend>
+    <label class="rpa-choice"><input type="radio" name="scope" value="both" required> Tous, rédigés avant comme après aujourd'hui</label>
+    <label class="rpa-choice"><input type="radio" name="scope" value="historical"> Seulement ceux rédigés avant aujourd'hui</label>
+    <label class="rpa-choice"><input type="radio" name="scope" value="future"> Seulement ceux qui seront rédigés après aujourd'hui</label>
+    <p class="rpa-help">C'est la date de rédaction qui compte, pas la date du dépôt. Un texte dont la date de
+     rédaction est inconnue n'est couvert que par une réponse « tous, rédigés avant comme après » ; une réponse
+     limitée à une période demande une date établie. Pour un texte que vous avez écrit et qu'un autre a déposé,
+     la date qu'il a indiquée ne suffit pas : elle compte quand vous l'avez confirmée, ou quand le staff l'a
+     attestée.</p>
+   </fieldset>
+   <fieldset class="rpa-fieldset">
+    <legend>J'autorise</legend>
+    <label class="rpa-choice"><input type="checkbox" name="archive"> La conservation de ces textes dans l'archive de Résurgence</label>
+    <label class="rpa-choice"><input type="checkbox" name="ai_classification"> Leur classement et leur résumé par une IA</label>
+    <label class="rpa-choice"><input type="checkbox" name="ai_training"> Leur usage pour entraîner un modèle d'IA</label>
+    <label class="rpa-choice"><input type="checkbox" name="model_publication"> La publication éventuelle d'un modèle entraîné avec eux</label>
+    <p class="rpa-help">Une case non cochée est un refus pour cet usage seulement. Refuser la conservation
+     retire aussitôt de la consultation et de tout traitement vos textes déposés par d'autres : ils sont mis
+     à l'écart <span data-quarantine-days>30</span> jours, puis effacés. Vous pouvez revenir sur ce refus avant
+     l'échéance, ou demander leur effacement immédiat.</p>
+   </fieldset>
+   <div class="rpa-actions">
+    <button type="button" class="sig-btn" data-registry-save>Enregistrer ma réponse</button>
+   </div>
+  </form>
+  <p class="rpa-status" data-registry-status role="status" aria-live="polite"></p>
+  <ol class="rpa-registry-history" data-registry-history></ol>
+ </section>
+
+ <section class="v-shell rpa-panel" data-mine hidden aria-labelledby="rpa-mine-title">
+  <h2 id="rpa-mine-title" class="sig-h2">Mes contributions</h2>
+  <ul class="rpa-list" data-list></ul>
+  <p class="sig-muted" data-empty hidden>Vous n'avez encore rien déposé.</p>
+  <section class="rpa-history" data-history hidden aria-label="Historique de la contribution"></section>
+ </section>
+ <noscript><p class="v-shell sig-muted">Activez JavaScript pour déposer une action ou un traité.</p></noscript>
+</div>
+{% endblock %}
+
+{% block body_extra %}
+ <script type="module" src="/styles/rp-archive.js?v=1.2.0"></script>
+{% endblock %}
