@@ -142,6 +142,11 @@
    Les bilans et les co-auteurs s'ajoutent ensuite, texte par texte.</p>
   <form class="rpa-form" data-batch-form novalidate>
    <div class="rpa-field">
+    <label for="rpa-batch-files">Charger depuis des fichiers locaux <span class="rpa-optional">(.txt, .md, export Discohook .json — lus localement dans votre navigateur)</span></label>
+    <input id="rpa-batch-files" type="file" accept=".txt,.md,.json,text/plain,text/markdown,application/json" multiple data-batch-files>
+    <p class="rpa-help">Les fichiers ne sont jamais envoyés bruts au serveur : leur texte est extrait dans la zone ci-dessous pour vérification avant tout dépôt.</p>
+   </div>
+   <div class="rpa-field">
     <label for="rpa-batch-text">Textes, séparés par une ligne <code>=====</code></label>
     <textarea id="rpa-batch-text" name="batch_text" rows="12"></textarea>
    </div>
@@ -223,5 +228,5 @@
 {% endblock %}
 
 {% block body_extra %}
- <script type="module" src="/styles/rp-archive.js?v=1.2.0"></script>
+ <script type="module" src="/styles/rp-archive.js?v=1.3.0"></script>
 {% endblock %}

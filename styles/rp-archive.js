@@ -644,6 +644,56 @@ async function load() {
   $('[data-new]').addEventListener('click', startNew);
   $('[data-registry]').hidden = false;
   $('[data-batch-form]').addEventListener('submit', (event) => event.preventDefault());
+  const batchFileInput = $('[data-batch-files]');
+  if (batchFileInput) {
+    batchFileInput.addEventListener('change', async (event) => {
+      const files = [...(event.target.files || [])];
+      if (!files.length) return;
+      const statusEl = $('[data-batch-status]');
+      const ta = $('[data-batch-form]').elements.batch_text;
+      const maxChars = Number(root.dataset.maxBody || 120000);
+      const chunks = [];
+      for (const file of files) {
+        if (file.size > maxChars * 4) {
+          if (statusEl) statusEl.textContent = `Fichier ignoré (trop volumineux) : ${file.name}`;
+          continue;
+        }
+        const raw = await file.text();
+        if (file.name.toLowerCase().endsWith('.json')) {
+          try {
+            const parsed = JSON.parse(raw);
+            const msgs = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.messages) ? parsed.messages : [parsed]);
+            for (const m of msgs) {
+              const data = m?.data || m || {};
+              const parts = [];
+              if (data.content) parts.push(String(data.content));
+              if (Array.isArray(data.embeds)) {
+                for (const emb of data.embeds) {
+                  if (emb.title) parts.push(`## ${emb.title}`);
+                  if (emb.description) parts.push(String(emb.description));
+                  if (Array.isArray(emb.fields)) {
+                    for (const f of emb.fields) parts.push(`**${f.name || ''}**\n${f.value || ''}`);
+                  }
+                }
+              }
+              const joined = parts.join('\n\n').trim();
+              if (joined) chunks.push(joined);
+            }
+          } catch (_) {
+            if (raw.trim()) chunks.push(raw.trim());
+          }
+        } else if (raw.trim()) {
+          chunks.push(raw.trim());
+        }
+      }
+      if (chunks.length) {
+        const existing = ta.value.trim();
+        ta.value = [existing, ...chunks].filter(Boolean).join('\n=====\n');
+        if (statusEl) statusEl.textContent = `${chunks.length} texte(s) chargé(s) localement. Cliquez sur « Prévisualiser le lot » pour vérifier avant dépôt.`;
+      }
+      event.target.value = '';
+    });
+  }
   $('[data-registry-form]').addEventListener('submit', (event) => event.preventDefault());
   $('[data-batch-preview]').addEventListener('click', batchPreview);
   $('[data-batch-submit]').addEventListener('click', () => batchSend(true));
