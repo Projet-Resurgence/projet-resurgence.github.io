@@ -62,7 +62,7 @@
  <!-- Polices servies par le site lui-même (pr-design-system/public/fonts) : aucune requête vers un tiers. -->
     <link rel="stylesheet" href="/assets/pr-design-system/fonts/fonts.css?v=1">
  <link rel="preload" href="./fonts/pressgothic.otf" as="font" type="font/otf" crossorigin="anonymous">
- <link rel="preload" href="./images/world-map.png" as="image">
+ <link rel="preload" as="image" type="image/webp" imagesrcset="./images/atlas-v1-1440.webp 1440w, ./images/atlas-v1-2160.webp 2160w, ./images/atlas-v1-2880.webp 2880w" imagesizes="(max-width: 1300px) 1300px, 100vw">
 
  <link rel="stylesheet" href="./styles/main.css?v=2.8.2">
  <link rel="stylesheet" href="./styles/vitrine.css?v=1.12.0">
@@ -117,7 +117,10 @@
 
  <!-- ── Atlas : la carte du monde EST la page d'accueil (maquette 1a) ── -->
  <section class="v-atlas" id="accueil">
- <img class="v-atlas__map" src="./images/world-map.png" alt="Carte du monde de Projet Résurgence en 2303">
+ <picture>
+   <source type="image/webp" srcset="./images/atlas-v1-1440.webp 1440w, ./images/atlas-v1-2160.webp 2160w, ./images/atlas-v1-2880.webp 2880w" sizes="(max-width: 1300px) 1300px, 100vw">
+   <img class="v-atlas__map" src="./images/atlas-v1.png" width="1440" height="710" fetchpriority="high" alt="Carte du monde de Projet Résurgence en 2303">
+ </picture>
  <div class="v-atlas__veil" aria-hidden="true"></div>
  <div class="v-atlas__grid" aria-hidden="true"></div>
 
